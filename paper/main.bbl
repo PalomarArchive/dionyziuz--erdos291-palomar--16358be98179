@@ -1,0 +1,69 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{BloomErdos291}
+Thomas~F. Bloom, \emph{{Erd{\H{o}}s} {Problem} \#291},
+  \url{https://www.erdosproblems.com/291}, 2026.
+
+\bibitem{Boyd1994}
+David~W. Boyd, \emph{A $p$-adic study of the partial sums of the harmonic
+  series}, Experimental Mathematics \textbf{3} (1994), no.~4, 287--302.
+
+\bibitem{CarofiglioCherubiniGambini2026}
+Leonardo Carofiglio, Giacomo Cherubini, and Alessandro Gambini, \emph{On
+  {Eswarathasan--Levine} and {Boyd}'s conjectures for harmonic numbers},
+  Bulletin of the Australian Mathematical Society \textbf{113} (2026), 15--25.
+
+\bibitem{ErdosGraham1980}
+Paul Erd{\H{o}}s and Ronald~L. Graham, \emph{Old and new problems and results
+  in combinatorial number theory}, Monographies de L'Enseignement
+  Math{\'e}matique, vol.~28, Universit{\'e} de Gen{\`e}ve, 1980.
+
+\bibitem{EswarathasanLevine1991}
+Arulappah Eswarathasan and Eugene Levine, \emph{$p$-integral harmonic sums},
+  Discrete Mathematics \textbf{91} (1991), no.~3, 249--257.
+
+\bibitem{Sanna2016}
+Carlo Sanna, \emph{On the $p$-adic valuation of harmonic numbers}, Journal of
+  Number Theory \textbf{166} (2016), 41--46.
+
+\bibitem{Shiu2016}
+Peter Shiu, \emph{The denominators of harmonic numbers}, arXiv:1607.02863,
+  2016.
+
+\bibitem{Wilms2026}
+Alexander Wilms, \emph{{Erd{\H{o}}s} {Problem} 291: {Steinerberger}'s criterion
+  for $p \mid (a_n, {L}_n)$}, Palomar Registry entry PALOMAR-2026-11-28-000053
+  (Apache-2.0), 2026.
+
+\bibitem{Wolstenholme1862}
+Joseph Wolstenholme, \emph{On certain properties of prime numbers}, Quarterly
+  Journal of Pure and Applied Mathematics \textbf{5} (1862), 35--39.
+
+\bibitem{WuChen2017}
+Bing-Ling Wu and Yong-Gao Chen, \emph{On certain properties of harmonic
+  numbers}, Journal of Number Theory \textbf{175} (2017), 66--86.
+
+\bibitem{WuChen2018}
+\bysame, \emph{On the denominators of harmonic numbers}, Comptes Rendus
+  Math{\'e}matique \textbf{356} (2018), no.~2, 129--132.
+
+\bibitem{WuChen2019}
+\bysame, \emph{On the denominators of harmonic numbers, {II}}, Journal of
+  Number Theory \textbf{200} (2019), 397--406.
+
+\bibitem{WuYan2022}
+Bing-Ling Wu and Xiao-Hui Yan, \emph{On the denominators of harmonic numbers.
+  {IV}}, Comptes Rendus Math{\'e}matique \textbf{360} (2022), 53--57.
+
+\bibitem{YanWu2023}
+Xiao-Hui Yan and Bing-Ling Wu, \emph{On the denominators of harmonic numbers,
+  {III}}, Periodica Mathematica Hungarica \textbf{87} (2023), 498--507.
+
+\end{thebibliography}

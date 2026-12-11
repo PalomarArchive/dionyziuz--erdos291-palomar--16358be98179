@@ -1,0 +1,548 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\hypersetup{
+  pdftitle={Power-Saving Support Bounds, Total Variation, Frozen Plateaus, and Exact p-Adic Rigidity for Erdos Problem 291},
+  pdfauthor={Edwin Jongsma}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\ilog}{\operatorname{ilog}}
+\newcommand{\SymDiff}{\triangle}
+
+\title[Support Bounds, Total Variation, and $p$-Adic Rigidity for Erd\H{o}s \#291]{%
+  Power-Saving Support Bounds, Total Variation, Frozen Plateaus, and Exact $p$-Adic Rigidity for Erd\H{o}s Problem \#291}
+
+\author{Edwin Jongsma}
+\address{Independent Researcher}
+\email{marvin@dionyziuz.com}
+
+\date{December 2026}
+
+\subjclass[2020]{11A05, 11B83, 11N37, 68V20}
+\keywords{Harmonic numbers, least common multiple, Erd\H{o}s Problem \#291, Wolstenholme's theorem, p-adic valuations, total variation, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+For each positive integer n, write the n-th harmonic number over the least common multiple of 1 through n, and consider the greatest common divisor of its numerator and denominator. Erd\H{o}s Problem \#291 (Part (i); Erd\H{o}s and Graham 1980, p.~36) asks whether this greatest common divisor equals 1 for infinitely many n. While the full conjecture remains open, we establish fourteen elementary quantitative theorems governing the prime-factor support of this greatest common divisor, its r-th power supports, and its exact p-adic valuations---all machine-verified in Lean 4 and Mathlib with zero custom definitions in the statement surface and standard axioms only. First, we prove exact universal p-adic carry rigidity: an r-Lipschitz bound restricting each consecutive symmetric difference of r-th power supports to at most r primes (sharp at r = 1), exact p-adic valuation jump rigidity, a global multiplicative interval Lipschitz law, exact prime-power gcd stripping at every prime power, and odd prime-power pinning at every coprime boundary step. Second, using leading-digit congruences and a dual prime-block gap-polynomial bound, we prove power-saving dyadic averages of order X to the 2/5 for the prime-factor count and, via an exact two-digit divisibility criterion, of order X to the 2/9 for the squareful support count (contrasted with unbounded squareful support via Wolstenholme's theorem). Third, we prove support total variation bounds of order X to the 5/6 for the full support and X to the 26/33 for the squareful support, yielding infinitely many frozen-support plateaus of polynomial lengths n to the 1/6 and n to the 7/33. Finally, for every finite set F of primes, we construct infinitely many n to the 1/6-long frozen plateaus simultaneously avoiding F and all-exponent crowns, and explain why uniform positive-density slice avoidance fails for every finite F.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+For every integer $n \ge 1$, define the least common multiple and scaled harmonic numerator
+\[
+  L_n := \lcm(1, 2, \dots, n), \qquad
+  a_n := \sum_{k=1}^{n} \frac{L_n}{k}, \qquad
+  g_n := \gcd(a_n, L_n),
+\]
+so that the $n$-th harmonic number satisfies $H_n = \sum_{k=1}^{n} 1/k = a_n / L_n$, and its reduced denominator is $v_n = L_n / g_n$. Erd\H{o}s and Graham~\cite[p.~36]{ErdosGraham1980} (cataloged as \textbf{Erd\H{o}s Problem~\#291} in~\cite{BloomErdos291}) asked whether both $g_n = 1$ (Part~(i)) and $g_n > 1$ (Part~(ii)) hold for infinitely many positive integers $n$.
+
+\begin{conjecture}[Erd\H{o}s--Graham~\cite{ErdosGraham1980}, p.~36; Erd\H{o}s Problem~\#291, Part~(i)]\label{conj:291}
+There are infinitely many positive integers $n$ such that $\gcd(a_n, L_n) = 1$.
+\end{conjecture}
+
+Part~(ii) ($g_n > 1$ infinitely often) is classical---indeed, by Wolstenholme's theorem~\cite{Wolstenholme1862}, $p^2 \mid a_{p-1}$ for every prime $p \ge 5$, and $p \mid g_{p^2 - p}$ already gives infinitely many $n$ with $p \mid g_n$. For a fixed prime $p$, writing $H_n = u_n / v_n$ in lowest terms (with numerator $u_n = a_n / g_n$), let $J_p := \{n \ge 1 : p \mid u_n\}$. Eswarathasan and Levine~\cite{EswarathasanLevine1991} conjectured that $J_p$ is always finite, Boyd~\cite{Boyd1994} developed a critical Galton--Watson $p$-adic branching-tree model (modeling node offspring counts via $\mathrm{Poisson}(1)$), Carofiglio, Cherubini, and Gambini~\cite{CarofiglioCherubiniGambini2026} recently investigated Boyd's heuristics and prime-power divisibility, Sanna~\cite{Sanna2016} proved the explicit upper bound $|J_p \cap [1, x]| \le 129 p^{2/3} x^{0.765}$ (showing $J_p$ has asymptotic density $0$ for each fixed prime $p$), and Wu and Chen~\cite{WuChen2017} sharpened this to $|J_p \cap [1, x]| \le 3 x^{2/3 + 1/(25 \log p)}$. Shiu~\cite{Shiu2016} studied the reduced denominators $v_n = L_n / g_n$ (conjecturing $d(\{n : v_n = L_n\}) = 0$ while $v_n = L_n$ holds infinitely often). In a four-part series on harmonic denominators, Wu and Chen~\cite{WuChen2018} proved that $\{n : \lcm(1, \dots, \lfloor n^{1/4} \rfloor) \mid v_n\}$ has asymptotic density $1$, Wu and Chen~\cite{WuChen2019} proved that $\{n : v_n = v_{n+1}\}$ has asymptotic density $1$, Yan and Wu~\cite{YanWu2023} established positive lower bounds for the lower and upper densities of $\{n : g_n > 1\}$, and Wu and Yan~\cite{WuYan2022} derived further upper-density and conditional results (including $\overline{d}(\{n : g_n > 1\}) = 1$ under Weak Schanuel's Conjecture). On the formal-verification side, Wilms~\cite{Wilms2026} recently formalized this classical leading-digit single-prime divisibility criterion (attributed there to Steinerberger and already used in~\cite{Boyd1994,Shiu2016,WuChen2018}: for primes $p \le n$ with $k = \lfloor \log n / \log p \rfloor$, $p \mid g_n \iff p \mid u_{\lfloor n/p^k \rfloor}$) in Lean~4 (we inspected~\cite{Wilms2026} for technique inspiration without copying code, and we keep that single-prime criterion internal/private rather than listing it among our headline theorems).
+
+This paper does \emph{not} resolve Conjecture~\ref{conj:291}. Rather, to the best of our knowledge relative to~\cite{Boyd1994,Shiu2016,Sanna2016,WuChen2017,WuChen2018,WuChen2019,WuYan2022,YanWu2023,CarofiglioCherubiniGambini2026,Wilms2026}, we develop four complementary elementary frameworks governing the \emph{simultaneous} prime-factor structure of $g_n$ across all primes $p \le n$ at once. Throughout, write $\N := \{0, 1, 2, \dots\}$, $\N_{>0} := \{1, 2, \dots\}$, $\PP$ for the set of primes (and $\PP_{\ge k} := \{p \in \PP : p \ge k\}$), $\omega(m) := |\{p \in \PP : p \mid m\}|$ for the distinct prime-factor count of any integer $m \ge 1$, $\overline{x} \in \mathbb{F}_p$ for reduction modulo $p$, $v_p(m)$ for the $p$-adic valuation of $m \ge 1$, and
+\[
+  \ilog_p(n) := \begin{cases} \lfloor \log n / \log p \rfloor & \text{if } n \ge 1,\\ 0 & \text{if } n = 0 \end{cases}
+\]
+for the total integer base-$p$ logarithm (reserving $\log_p, \log_2$ strictly for real logarithms). For each $n \ge 1$ and $r \ge 1$, define the $r$-th prime-power support and counting function
+\[
+  S_r(n) := \{p \in \PP : p^r \mid g_n\}, \qquad
+  \omega_r(g_n) := |S_r(n)|,
+\]
+writing $S(n) := S_1(n)$ and $\omega(g_n) = \omega_1(g_n)$ for the full prime-factor support, and defining the cumulative support total variations $V(X) := \sum_{n=1}^{X-1} |S(n) \SymDiff S(n+1)|$ and $V_2(X) := \sum_{n=1}^{X-1} |S_2(n) \SymDiff S_2(n+1)|$ for $X \in \N$. Because $g_n \mid L_n \approx e^n$, the trivial upper benchmarks for $n, X \ge 1$ are $\omega(g_n) \le \pi(n) \sim n / \log n$, $\omega_2(g_n) \le \pi(\sqrt{n}) \sim 2\sqrt{n} / \log n$, $V(X) \le X - 1$, and $V_2(X) \le 2(X - 1)$ (by Theorem~\ref{thm:padic-rigidity}(a)); our power-saving averages $O(X^{2/5})$, $O(X^{2/9})$ and variation bounds $O(X^{5/6})$, $O(X^{26/33})$ save fixed polynomial powers relative to these benchmarks.
+
+\subsection{Statement of Main Theorems}\label{subsec:statements}
+
+Our fourteen machine-verified theorems (all stated purely in Mathlib primitives in \texttt{anc/Erdos291Core.lean}) organize cleanly into four main theorems.
+
+\begin{theorem}[Exact Universal $p$-Adic Carry Rigidity]\label{thm:padic-rigidity}
+For all positive integers $n, r, a, b$ with $a \le b$, every prime $p$, and every integer $e \ge 1$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{$r$-Lipschitz law:} $|S_r(n) \SymDiff S_r(n+1)| \le r$ (attained at $r = 1$, e.g.\ $g_5 = 1$, $g_6 = 3$).
+  \item \emph{Valuation jump rigidity:} If $v_p(g_n) \neq v_p(g_{n+1})$, then $p \mid (n+1)$ and
+  \[
+    \ilog_p(n+1) \le \min\bigl(v_p(g_n),\, v_p(g_{n+1})\bigr) + v_p(n+1).
+  \]
+  \item \emph{Global multiplicative interval Lipschitz law:}
+  \[
+    \frac{\lcm(g_a, g_b)}{\gcd(g_a, g_b)} \;\Big|\; \prod_{m=a+1}^{b} m.
+  \]
+  \item \emph{Exact prime-power gcd stripping:} $g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}$.
+  \item \emph{Coprime-boundary dominant prime-power pinning:} If the truth value of $\gcd(a_n, L_n) = 1$ changes between $n$ and $n+1$ (in either direction), then there exists an odd prime $p \ge 3$ such that $p^{\ilog_p(n+1)} \mid (n+1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Power-Saving $\omega(g_n)$ Average, Total Variation $V(X) \ll X^{5/6}$, and Frozen Plateaus]\label{thm:support-var}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Dyadic $2/5$ average $\omega(g_n)$:} For every integer $j \ge 30$,
+  \[
+    \sum_{n = 2^j}^{2^{j+1} - 1} \omega(g_n) \le 800 \cdot 2^{j + 2\lfloor j/5 \rfloor}.
+  \]
+  \item \emph{Support total variation:} For every $X \in \N$, setting $V(X) := \sum_{n=1}^{X-1} |S(n) \SymDiff S(n+1)|$,
+  \[
+    V(X)^6 \le 906^6 \cdot 1024 \cdot X^5.
+  \]
+  \item \emph{Frozen low-$\omega$ plateaus of length $\gg n^{1/6}$:} For every $N \in \N$, there exist a positive integer $n \ge N$ and $H \ge 1$ with $64 \cdot 32000^6 H^6 \ge n$ such that for all $0 \le k \le H$,
+  \[
+    S(n+k) = S(n) \qquad \text{and} \qquad \omega(g_{n+k})^5 \le 3200^5 (n+k)^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Two-Digit $p^2$-Divisibility, Squareful Average $\omega_2(g_n)$, Wolstenholme Unboundedness, and $V_2(X) \ll X^{26/33}$]\label{thm:squareful}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Exact two-digit $p^2$-divisibility law:} For every odd prime $p \ge 3$ and every $n \ge p^2$, let $e := \ilog_p(n)$, $d_e := \lfloor n / p^e \rfloor$, and $d_1 := \lfloor (n \bmod p^e) / p^{e-1} \rfloor$ be the top two base-$p$ digits of $n$ (with $L_0 = 1$, $a_0 = 0$). Then
+  \[
+    p^2 \mid a_n \iff p^2 \mid \bigl(a_{d_e} L_{d_1} + p L_{d_e} a_{d_1}\bigr).
+  \]
+  \item \emph{Dyadic $2/9$ average $\omega_2(g_n)$:} For every integer $j \ge 36$,
+  \[
+    \sum_{n = 2^j}^{2^{j+1} - 1} \omega_2(g_n) \le 8192 \cdot 2^{j + 2\lfloor j/9 \rfloor}.
+  \]
+  \item \emph{Unbounded $\omega_2(g_n)$ via Wolstenholme:} For every finite set $F$ of primes $p \ge 5$ and every $N \in \N$, there exists a positive integer $n \ge N$ such that $p^2 \mid g_n$ for all $p \in F$ (giving an elementary simultaneous-divisibility result without assuming linear independence of prime logarithms, cf.~\cite{Shiu2016}).
+  \item \emph{Squareful-support total variation:} Putting $V_2(X) := \sum_{n=1}^{X-1} |S_2(n) \SymDiff S_2(n+1)|$, for every $X \in \N$,
+  \[
+    V_2(X)^{33} \le (2^{82})^{33} X^{26}.
+  \]
+  \item \emph{Frozen-$S_2$ plateaus of length $\gg n^{7/33}$:} For every $N \in \N$, there exist a positive integer $n \ge N$ and $H \ge 1$ with $n^7 \le (2^{19} H)^{33}$ such that for all $0 \le k \le H$,
+  \[
+    S_2(n+k) = S_2(n) \qquad \text{and} \qquad \omega_2(g_{n+k})^9 \le 32768^9 (n+k)^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Simultaneous Finite-Prime and Crown-Avoidance Plateaus]\label{thm:crown-plateaus}
+Let $F$ be any finite set of primes, and set $K := \prod_{p \in F} (9p)$, $R := \ilog_2(4K) + 1$, and $C_F := 40000 K R$. We call a prime $p \in S(n)$ an \emph{all-exponent crown prime} at $n$ if its leading base-$p$ digit satisfies $\lfloor n / p^{\ilog_p(n)} \rfloor \le \lfloor \ilog_2(n)^2 / (C_F\, \ilog_p(n)^3) \rfloor$ (nontrivial only when $\ilog_p(n) \le (\ilog_2(n)^2 / C_F)^{1/3}$), and a \emph{mid-bulk prime} otherwise. For every $N \in \N$, there exist a positive integer $n \ge N$ and $H \ge 1$ with $64 \cdot 64000^6 H^6 \ge n$ such that for every $0 \le k \le H$:
+\begin{enumerate}[label=(\roman*)]
+  \item $S(n+k) = S(n)$ and $F \cap S(n+k) = \emptyset$;
+  \item $\omega(g_{n+k})^5 \le 25600^5 (n+k)^2$;
+  \item every prime $p \in S(n+k)$ avoids the all-exponent crown at $n$:
+  \[
+    \left\lfloor \frac{\ilog_2(n)^2}{C_F\, \ilog_p(n)^3} \right\rfloor < \left\lfloor \frac{n}{p^{\ilog_p(n)}} \right\rfloor.
+  \]
+\end{enumerate}
+(Theorem~\ref{thm:support-var}(c) is retained separately alongside the $F = \emptyset$ specialization for its tighter explicit constants $32000$ and $3200$.)
+\end{theorem}
+
+\begin{remark}[Elementary Obstruction to Uniform Slice Mid-Bulk Avoidance]\label{rem:tier4}
+In Section~\ref{sec:crown}, for each threshold $M \ge 180$ our pigeonhole construction produces a finite set $G(M)$ of $F$-avoiding scales $j \in [\lfloor J/2 \rfloor, J)$ containing a witness scale $j$ on which the all-exponent crown bad set $B_0(j) \subset [2^j, 2^{j+1})$ satisfies $|B_0(j)| < \frac{1}{120} 2^j = \frac{1}{30} |I_{\mathrm{slice}}(j)|$ (where $I_{\mathrm{slice}}(j) := [5 \cdot 2^{j-2}, 6 \cdot 2^{j-2})$). Letting $B_j$ denote the set of $n \in I_{\mathrm{slice}}(j)$ admitting a mid-bulk prime $p \in S(n) \setminus F$, any uniform bound $8|B_j| < 7 \cdot 2^{j-2}$ along those scales would force at least $\frac{11}{120} \cdot 2^{j-2}$ coprime integers on $I_{\mathrm{slice}}(j)$ and hence $\overline{d}(\{n \ge 1 : g_n = 1\}) \ge 11/720$, contradicting Shiu's density-zero conjecture~\cite{Shiu2016}. In fact, a much stronger \emph{elementary} obstruction holds without any heuristic: fix a Step-1 $F$-avoiding scale $k \in G(M)$ (which satisfies $9 \cdot 2^k < 10 p^{e_p}$ and $9 p^{e_p} < 10 \cdot 2^k$, hence $p < 5 \cdot 2^{k-2} \le d$ and $p \nmid a_d$ for every $p \in F$ and $d \in I_{\mathrm{slice}}(k)$), collect one odd prime divisor $p_d \mid a_d$ in $S \subset \PP \setminus F$ for each $d \in I_{\mathrm{slice}}(k)$, and apply the general ratio-$(Q+1)/Q$ pigeonhole argument from the proof of Theorem~\ref{thm:squareful}(c) to $F \cup S$ with $Q > \max(8,\, 12 \cdot 2^{k-2}/\delta)$. For arbitrarily large $j'$, the shifted scale $j = j' + k$ remains $F$-avoiding on all of $I_{\mathrm{slice}}(j)$ (since $Q \ge 8$ preserves $p^{E_p} \in [\frac{3}{4} 2^j, \frac{5}{4} 2^j]$), every $p_d \in S$ becomes mid-bulk once $j'$ is large enough that $\lfloor (j' + k)^2 / (C_F \ilog_{p_d}(n)^3) \rfloor = 0$ (with $\lfloor n / p_d^{\ilog_{p_d}(n)} \rfloor = \lfloor d / p_d^{\ilog_{p_d}(d)} \rfloor$ covering both $p_d > d$ and $p_d \le d$), and $|B_j| > (1 - \delta) 2^{j-2}$. Thus $\limsup_{j \to \infty} |B_j| / 2^{j-2} = 1$ for \emph{every} finite set $F$ of primes (even along scales where $F \cap S(n) = \emptyset$ on all of $I_{\mathrm{slice}}(j)$), proving directly that resolving Conjecture~\ref{conj:291} requires sparse or sieve-theoretic constructions rather than uniform positive-density slice avoidance.
+\end{remark}
+
+\section{Exact \texorpdfstring{$p$}{p}-Adic Carry Algebra and Universal Rigidity (Proof of Theorem~\ref{thm:padic-rigidity})}\label{sec:padic}
+
+We begin with the elementary exact recursion linking consecutive harmonic numerators and LCMs. Notice first that $v_p(L_n) = \ilog_p(n)$ for every prime $p$ and $n \ge 1$, and that $2 \nmid a_n$ for all $n \ge 1$ (since $2^{\ilog_2(n)}$ appears as a unique term in $\{1, \dots, n\}$, so $L_n / 2^{\ilog_2(n)}$ is odd while $L_n / k$ is even for every other $k \le n$). Hence $v_2(g_n) = 0$ and every $p \in S_r(n)$ satisfies $p \ge 3$ and $r \le v_p(g_n) \le \ilog_p(n)$.
+
+\begin{lemma}[Step Recursion and $S_r$-Transition Divisibility]\label{lem:Sr-step}
+Let $n \ge 1$, set $m := L_{n+1} / L_n \in \N_{>0}$, and let $r \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+  \item $L_{n+1} = m L_n$ and $a_{n+1} = m a_n + L_{n+1} / (n+1)$.
+  \item For every prime $p$, if $p \in S_r(n) \SymDiff S_r(n+1)$, then $r \le \ilog_p(n+1)$ and
+  \begin{equation}\label{eq:Sr-div}
+    p^{\ilog_p(n+1) + 1 - r} \;\Big|\; (n + 1).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Clearly $L_n \mid L_{n+1}$, so $L_{n+1} = m L_n$. Splitting the sum defining $a_{n+1}$ at $i = n+1$ gives
+\[
+  a_{n+1} = \sum_{i=1}^{n} \frac{m L_n}{i} + \frac{L_{n+1}}{n+1} = m a_n + \frac{L_{n+1}}{n+1}.
+\]
+
+(b) Let $p \in S_r(n) \SymDiff S_r(n+1)$ and set $e := \ilog_p(n+1) = v_p(L_{n+1})$. Because $p^r$ divides $g_n \mid L_n \mid L_{n+1}$ or $g_{n+1} \mid L_{n+1}$, we have $r \le e$. We distinguish two cases:
+\begin{itemize}
+  \item \emph{Case 1: $\ilog_p(n) < e$.} Then $n + 1 = p^e$ (since $p^e$ is the unique multiple of $p^e$ in $(n, n+1]$), so $p^e = n + 1$ and $p^{e + 1 - r} \mid p^e = n + 1$ holds trivially because $r \ge 1$.
+  \item \emph{Case 2: $\ilog_p(n) = e$.} Then $v_p(L_n) = v_p(L_{n+1}) = e$, so $p \nmid m$ and $p^r \mid g_k \iff p^r \mid a_k$ for $k \in \{n, n+1\}$. Since $p \nmid m$, we also have $p^r \mid a_n \iff p^r \mid m a_n$. Because $p \in S_r(n) \SymDiff S_r(n+1)$, exactly one of $a_{n+1}$ and $m a_n$ is divisible by $p^r$, so part~(a) forces $p^r \nmid L_{n+1} / (n+1)$. On the other hand, $p^e \mid L_{n+1} = (n+1) \cdot (L_{n+1} / (n+1))$, so $v_p(L_{n+1}/(n+1)) \le r - 1$ gives $v_p(n+1) \ge e - (r - 1) = e + 1 - r$, i.e.,~\eqref{eq:Sr-div}. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:padic-rigidity}]
+(a) Let $T := S_r(n) \SymDiff S_r(n+1)$. If $T = \emptyset$, the claim is trivial. Otherwise let $k := |T| \ge 1$. For every $p \in T$, Lemma~\ref{lem:Sr-step}(b) gives $e_p := \ilog_p(n+1) \ge r$ and $p^{e_p + 1 - r} \mid (n+1)$, while by definition of integer logarithm, $n + 1 < p^{e_p + 1} = p^{e_p + 1 - r} \cdot p^r$. Define $A := \prod_{p \in T} p^{e_p + 1 - r}$ and $P := \prod_{p \in T} p$. Because distinct primes have pairwise coprime prime powers, $A \mid (n+1)$ and $P \mid A \mid (n+1)$ (since $e_p + 1 - r \ge 1$ for every $p \in T$). Taking products of $n + 1 < p^{e_p + 1 - r} \cdot p^r$ over all $p \in T$ yields
+\[
+  (n + 1)^k < A \cdot P^r \le (n + 1) \cdot (n + 1)^r = (n + 1)^{r + 1},
+\]
+which forces $k \le r$.
+
+(b) Suppose $v_p(g_n) \neq v_p(g_{n+1})$. Set $r := \min(v_p(g_n), v_p(g_{n+1})) + 1 \ge 1$. Then $p^r$ divides exactly one of $g_n$ and $g_{n+1}$, so $p \in S_r(n) \SymDiff S_r(n+1)$. By Lemma~\ref{lem:Sr-step}(b), $p^{\ilog_p(n+1) + 1 - r} \mid (n+1)$ with $\ilog_p(n+1) + 1 - r \ge 1$. Hence $p \mid (n+1)$ and $v_p(n+1) \ge \ilog_p(n+1) + 1 - r = \ilog_p(n+1) - \min(v_p(g_n), v_p(g_{n+1}))$, which rearranges to the stated inequality.
+
+(c) For every $n \ge 1$ and every prime $p$, we claim
+\begin{equation}\label{eq:vp-lip}
+  \max\bigl(v_p(g_n),\, v_p(g_{n+1})\bigr) \le \min\bigl(v_p(g_n),\, v_p(g_{n+1})\bigr) + v_p(n+1).
+\end{equation}
+Indeed, if $v_p(g_n) = v_p(g_{n+1})$ this is immediate; otherwise part~(b) gives
+\[
+  \max\bigl(v_p(g_n),\, v_p(g_{n+1})\bigr) \le \ilog_p(n+1) \le \min\bigl(v_p(g_n),\, v_p(g_{n+1})\bigr) + v_p(n+1).
+\]
+Consequently $v_p(g_{n+1}) \le v_p(g_n) + v_p(n+1)$ and $v_p(g_n) \le v_p(g_{n+1}) + v_p(n+1)$ for all primes $p$, meaning $g_{n+1} \mid (n+1) g_n$ and $g_n \mid (n+1) g_{n+1}$. Inducting over $m = a+1, \dots, b$ gives both $g_b \mid (\prod_{m=a+1}^b m) g_a$ and $g_a \mid (\prod_{m=a+1}^b m) g_b$. Hence for every prime $p$,
+\[
+  v_p(\lcm(g_a, g_b)) - v_p(\gcd(g_a, g_b)) = |v_p(g_a) - v_p(g_b)| \le \sum_{m=a+1}^{b} v_p(m) = v_p\!\left(\prod_{m=a+1}^{b} m\right),
+\]
+proving $\lcm(g_a, g_b) / \gcd(g_a, g_b) \mid \prod_{m=a+1}^{b} m$.
+
+(d) Let $n := p^e - 1 \ge 1$ (so $n + 1 = p^e$). Comparing prime factorizations shows $L_{p^e} = p L_{p^e - 1}$ (since $\ilog_p(p^e) = e = \ilog_p(p^e - 1) + 1$ while $\ilog_q(p^e) = \ilog_q(p^e - 1)$ for every prime $q \neq p$). By Lemma~\ref{lem:Sr-step}(a),
+\[
+  a_{p^e} = p a_{p^e - 1} + \frac{L_{p^e}}{p^e}.
+\]
+Because $v_p(L_{p^e}) = e$, we have $p \nmid L_{p^e} / p^e$, so $p \nmid a_{p^e}$ and thus $v_p(g_{p^e}) = 0$. Meanwhile, for every prime $q \neq p$, we have $q \nmid p^e = n+1$, so part~(b) forces $v_q(g_{p^e}) = v_q(g_{p^e - 1})$. Comparing prime factorizations of $g_{p^e} \cdot p^{v_p(g_{p^e - 1})}$ and $g_{p^e - 1}$ yields $g_{p^e} \cdot p^{v_p(g_{p^e - 1})} = g_{p^e - 1}$, i.e., $g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}$.
+
+(e) Because $\gcd(a_m, L_m) = 1 \iff S_1(m) = \emptyset$, a coprimality change between $n$ and $n+1$ implies $S_1(n) \SymDiff S_1(n+1) \neq \emptyset$. Pick any $p \in S_1(n) \SymDiff S_1(n+1)$. Since $2 \nmid a_m$ for all $m \ge 1$, we have $p \ge 3$, and Lemma~\ref{lem:Sr-step}(b) with $r = 1$ gives $p^{\ilog_p(n+1)} \mid (n+1)$.
+\end{proof}
+
+\section{Leading-Digit Congruences, Gap Polynomials, and \texorpdfstring{$\omega(g_n)$ / $V(X)$}{omega(g_n) / V(X)} Bounds (Proof of Theorem~\ref{thm:support-var})}\label{sec:omega}
+
+Let $p \ge 3$ be prime, $n \ge p$, $e := \ilog_p(n) \ge 1$, and $d := \lfloor n / p^e \rfloor \in \{1, \dots, p - 1\}$. In the sum $a_n = \sum_{k=1}^n L_n / k$, every index $k$ not divisible by $p^e$ has $v_p(L_n / k) \ge 1$, whereas for $k = i p^e$ ($1 \le i \le d$) we have $v_p(L_n / (i p^e)) = 0$ and $L_n / (i p^e) = (L_n / (p^e L_d)) \cdot (L_d / i)$ with $p \nmid L_n / (p^e L_d)$. This recovers the classical leading-digit criterion:
+\begin{equation}\label{eq:leading-digit}
+  p \mid g_n \iff p \mid a_n \iff p \mid a_d \iff \sum_{i=1}^{d} i^{-1} \equiv 0 \pmod{p}.
+\end{equation}
+We also record the elementary Chebyshev bound $L_d \le 16^d$ (established via central binomial coefficients in \texttt{anc/Erdos291Core.lean}), whence $a_d \le d L_d \le 2^d \cdot 2^{4d} = 2^{5d}$ for all $d \ge 1$.
+
+For any prime $p \ge 3$, shift $c \in \mathbb{F}_p$, and integer $L \ge 1$, define the level set $Z_{p,c}(L) := \{d \in [0, \min(L, p)) : \sum_{i=1}^d i^{-1} = c \text{ in } \mathbb{F}_p\}$. For a single prime $p$ and shift $c = 0$, Sanna~\cite[Lemma~2.2]{Sanna2016} bounded $|Z_{p,0}(L)| < \frac{3}{2} L^{2/3} + 1$ via degree-$(g-1)$ gap polynomials. Part~(a) of the next lemma records an immediate shifted version for arbitrary $c \in \mathbb{F}_p$ (used for the second digit $d_1$ in Section~\ref{sec:sq}), while part~(b) establishes our new dual prime-block bound interchanging the sums over $p \in [2^q, 2^{q+1})$ and gap pairs $(d, g)$.
+
+\begin{lemma}[Shifted Sanna Bound and Dual Dyadic Prime-Block Bound]\label{lem:gapPoly}
+Let $p \ge 3$ be prime. For $1 \le g < p$, define the gap polynomial
+\[
+  Q_g(X) := \sum_{i=1}^{g} \prod_{\substack{1 \le j \le g \\ j \neq i}} (X + j) \in \mathbb{Z}[X].
+\]
+With $Z_{p,c}(L)$ as defined above:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Shifted level-set bound (after Sanna~\cite[Lemma~2.2]{Sanna2016}):} For every prime $p \ge 3$, every $c \in \mathbb{F}_p$, and every $1 \le L \le p$,
+  \begin{equation}\label{eq:Zp-bound}
+    |Z_{p,c}(L)|^3 \le 64 L^2.
+  \end{equation}
+  In particular, for $p \in [2^q, 2^{q+1})$ we have $|Z_{p,c}(p)| \le 16 \cdot 2^{2\lfloor q/3 \rfloor}$.
+  \item \emph{Dual dyadic prime-block bound:} Let $j \ge 30$, $k := \lfloor j/5 \rfloor$, and $\lfloor j/2 \rfloor \le q \le j - 2k$. Put $W := 2^{j+1-q}$ and $G := 2^{\lfloor q/3 \rfloor}$. Then
+  \begin{equation}\label{eq:dual-block}
+    \sum_{p \in [2^q, 2^{q+1}) \cap \PP} |Z_{p,0}(W) \cap [1, p)|
+    \le 12\, W G^2 = 12 \cdot 2^{j+1-q} \cdot 2^{2\lfloor q/3 \rfloor}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Viewed in $\mathbb{F}_p[X]$, each summand of $Q_g(X)$ is monic of degree $g - 1$, so the coefficient of $X^{g-1}$ is $g \not\equiv 0 \pmod{p}$; hence $\deg Q_g = g - 1$ and $Q_g$ has at most $g - 1$ roots in $\mathbb{F}_p$. Moreover, if $d, d + g \in Z_{p,c}(L)$ with $1 \le g < p$ and $d + g < p$, then $\sum_{i=1}^g (d + i)^{-1} = c - c = 0$ in $\mathbb{F}_p$; clearing the nonzero denominator $\prod_{j=1}^g (d + j)$ gives $p \mid Q_g(d)$.
+
+(a) Fix $1 \le G < p$. Partition $Z_{p,c}(L)$ into those elements with no successor in $Z_{p,c}(L) \cap (d, d+G]$ (which are $(G+1)$-separated in $[0, L)$, hence at most $1 + L/(G+1)$ in number) and those with a successor $d + g \in Z_{p,c}(L)$ for some $g \in \{1, \dots, G\}$ (each supplying a root $d \bmod p$ of $Q_g$, hence at most $\sum_{g=1}^G (g - 1) \le G^2/2$ in total). Optimizing $G \asymp L^{1/3}$ yields $|Z_{p,c}(L)| \le 4 L^{2/3}$, i.e., $|Z_{p,c}(L)|^3 \le 64 L^2$. For $p < 2^{q+1}$, $L = p$ gives $|Z_{p,c}(p)|^3 \le 64 \cdot 4 \cdot 2^{2q} \le (16 \cdot 2^{2\lfloor q/3 \rfloor})^3$.
+
+(b) Let $P_q := [2^q, 2^{q+1}) \cap \mathbb{P}$ and $S_p := Z_{p,0}(W) \cap [1, p)$ for $p \in P_q$. For each $p \in P_q$, the same $(G+1)$-separation partition inside $[1, W)$ gives
+\[
+  (G + 1) |S_p| \le 2 W + (G + 1) \cdot |\{(d, g) \in S_p \times [1, G] : d + g \in S_p\}|.
+\]
+Summing over $p \in P_q$ (with $|P_q| \le 2^q \le 4 G^3$) and interchanging the sum over $p$ and $(d, g)$ yields
+\[
+  (G + 1) \sum_{p \in P_q} |S_p| \le 8 W G^3 + (G + 1) \sum_{d=1}^{W-1} \sum_{g=1}^{G}
+  |\{p \in P_q : d \in S_p \text{ and } d + g \in S_p\}|.
+\]
+For fixed $(d, g) \in [1, W) \times [1, G]$, note that $G \le W$ (since $\lfloor q/3 \rfloor \le j + 1 - q$ for $q \le j - 2k$ and $j \ge 30$), so $d + g < 2W$ and $0 < Q_g(d) \le g (d+g)^{g-1} \le (2W)^g = 2^{(j+2-q)g}$. Every $p \in P_q$ with $d, d+g \in S_p$ divides $Q_g(d)$ and satisfies $p \ge 2^q$. Letting $m$ be the number of such primes,
+\[
+  2^{qm} \le \prod p \le Q_g(d) \le 2^{(j+2-q)g} \le 2^{2qg}
+\]
+(using $j + 2 - q \le 2q$ for $q \ge \lfloor j/2 \rfloor$ and $j \ge 30$), so $m \le 2g$. Summing $2g$ over $1 \le g \le G$ and $1 \le d < W$ gives at most $W G(G+1) \le 2 W G^2$. Dividing by $G + 1$ gives $\sum_{p \in P_q} |S_p| \le (8 + 2) W G^2 \le 12 W G^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:support-var}]
+(a) Fix $j \ge 30$, let $k := \lfloor j/5 \rfloor \ge 6$, and set $P_0 := 2^{\lfloor (3k+6)/2 \rfloor} \le 2^{2k}$ and $D := 2^{2k}$. For each $n \in [2^j, 2^{j+1})$, partition $S(n)$ into three regions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Small primes $p < P_0$:} At most $P_0 \le 2^{2k}$ primes per $n$, contributing at most $2^j \cdot 2^{2k} = 2^{j + 2k}$.
+  \item \emph{Small leading digit $p \ge P_0$ and $d := \lfloor n / p^{\ilog_p(n)} \rfloor \le D$:} For fixed $d \in [1, D]$, let $Q(d) := \{p \in [P_0, 2^{j+1}) \cap \PP : p \mid a_d\}$. Since $a_d \le 2^{5d}$ and each $p \in Q(d)$ satisfies $p \ge P_0 \ge 2^k$, we have $2^{k |Q(d)|} \le \prod_{p \in Q(d)} p \le 2^{5d}$, so $k |Q(d)| \le 5d$. For each $p \in Q(d)$ (note $p \ge 4$), all $n \in [2^j, 2^{j+1})$ with $\lfloor n / p^{\ilog_p(n)} \rfloor = d$ share the same exponent $e_0 = \ilog_p(n)$, hence lie in $[d p^{e_0}, (d+1) p^{e_0})$ of size $p^{e_0} \le 2^{j+1}/d$. Summing over $p \in Q(d)$ and $d \in [1, D]$ cancels $d$:
+  \[
+    k \sum_{d=1}^{D} \sum_{p \in Q(d)} \frac{2^{j+1}}{d} \le \sum_{d=1}^{D} 5 \cdot 2^{j+1} = 10 \cdot 2^{j + 2k},
+  \]
+  which since $k \ge 6$ contributes at most $2 \cdot 2^{j + 2k}$.
+  \item \emph{Large leading digit $p \ge P_0$ and $d > D$:} Here $e = \ilog_p(n)$ cannot satisfy $e \ge 2$, because $(D+1) p^2 > 2^{2k} \cdot 2^{3k+5} \ge 2^{j+1} > n$. Thus $e = 1$, which forces $q := \ilog_2(p) \in [\lfloor j/2 \rfloor,\, j - 2k]$ and $d = \lfloor n / p \rfloor \in Z_{p,0}(W) \cap [1, p)$ with $W := 2^{j+1-q}$. For each $p \in P_q$, each $d$ covers $p < 2^{q+1}$ values of $n$. Applying Lemma~\ref{lem:gapPoly}(b) gives
+  \[
+    \sum_{p \in P_q} 2^{q+1} |Z_{p,0}(W) \cap [1, p)|
+    \le 2^{q+1} \cdot 12 \cdot 2^{j+1-q} \cdot 2^{2\lfloor q/3 \rfloor}
+    = 48 \cdot 2^j \cdot 2^{2\lfloor q/3 \rfloor}.
+  \]
+  Summing geometrically over $q \le j - 2k$ (with $\lfloor (j - 2k)/3 \rfloor \le k + 1$) yields at most $48 \cdot 16 \cdot 2^{j + 2k} = 768 \cdot 2^{j + 2k}$.
+\end{enumerate}
+Summing the three contributions gives $(1 + 2 + 768) 2^{j + 2k} \le 800 \cdot 2^{j + 2\lfloor j/5 \rfloor}$.
+
+\medskip\noindent\textbf{Part (b).} Fix $j \ge 30$. For each $n \in [2^j, 2^{j+1})$, Theorem~\ref{thm:padic-rigidity}(a) shows $|S(n) \SymDiff S(n+1)| \le 1$, and any $p \in S(n) \SymDiff S(n+1)$ satisfies $p^{\ilog_p(n)} \mid (n + 1)$ (since $p^{\ilog_p(n+1)} \mid (n+1)$ and $\ilog_p(n) \le \ilog_p(n+1)$). We split transitions according to $e := \ilog_p(n)$:
+\begin{itemize}
+  \item \emph{Nonlinear regime ($e \ge 2$):} Here $p^e \mid (n+1)$ and $p^e \le n < n + 1$ force $2 p^e \le n + 1 \le 2^{j+1}$, hence $p^2 \le p^e \le 2^j$. Splitting primes at $2^{\lfloor j/3 \rfloor}$: primes $p \le 2^{\lfloor j/3 \rfloor}$ each have at most $2p$ multiples of $p^e$ in $(2^j, 2^{j+1}]$ (since $p^e > 2^j/p$), contributing $O(2^{2\lfloor j/3 \rfloor})$; primes $p \in (2^{\lfloor j/3 \rfloor}, 2^{j/2}]$ satisfy $p^2 \mid (n+1)$, contributing at most $\sum_{p > 2^{\lfloor j/3 \rfloor}} (\lfloor 2^j / p^2 \rfloor + 1) \ll 2^{2\lfloor j/3 \rfloor}$ via the telescoping bound $A/p^2 \le A/(p-1) - A/p$. Together these contribute at most $10 \cdot 2^{2\lfloor j/3 \rfloor} \le 10 \cdot 2^{j - \lfloor j/6 \rfloor}$.
+  \item \emph{Linear regime ($e = 1$, $q := \ilog_2(p) \in [\lfloor j/2 \rfloor, j]$):} Because $p \mid (n+1)$ and $\ilog_p(n) = 1$, setting $d := (n+1)/p < W := 2^{j+1-q}$ forces either $d \in Z_{p,0}(W) \cap [1, p)$ (if $p \in S(n+1) \setminus S(n)$) or $d - 1 \in Z_{p,0}(W) \cap [1, p)$ (if $p \in S(n) \setminus S(n+1)$). Hence each prime $p \in P_q$ contributes at most $2 |Z_{p,0}(W) \cap [1, p)|$ transitions. We split $q \in [\lfloor j/2 \rfloor, j]$ at $j - 2\lfloor j/5 \rfloor$:
+  \begin{itemize}
+    \item For $\lfloor j/2 \rfloor \le q \le j - 2\lfloor j/5 \rfloor$, Lemma~\ref{lem:gapPoly}(b) bounds the $q$-shell by $2 \cdot 12 \cdot 2^{j+1-q} \cdot 2^{2\lfloor q/3 \rfloor} \le 48 \cdot 2^{j - \lfloor q/3 \rfloor}$, summing geometrically from $q = \lfloor j/2 \rfloor$ to at most $288 \cdot 2^{j - \lfloor j/6 \rfloor}$.
+    \item For $j - 2\lfloor j/5 \rfloor < q \le j$, interchanging the sums over $p \in P_q$ and $d \in [1, W)$ and using $q \cdot |\{p \in P_q : p \mid a_d\}| \le 5d$ ($q \ge 5$) bounds each $q$-shell by $2 W^2 = 2 \cdot 2^{2(j+1-q)}$, summing geometrically to at most $4 \cdot 2^{4\lfloor j/5 \rfloor} \le 4 \cdot 2^{j - \lfloor j/6 \rfloor}$.
+  \end{itemize}
+\end{itemize}
+
+Combining all three bounds gives
+\begin{equation}\label{eq:dyadic-V}
+  \sum_{n \in [2^j, 2^{j+1})} |S(n) \SymDiff S(n+1)| \le 302 \cdot 2^{j - \lfloor j/6 \rfloor} \qquad (j \ge 30),
+\end{equation}
+and trivially $\le 16 \cdot 2^{j - \lfloor j/6 \rfloor}$ for $j < 30$. For $X \le 1$ the claim is trivial ($V(X) = 0$); for $X \ge 2$, summing dyadically over $0 \le j \le \ilog_2(X)$ yields $V(X) \le 906 \cdot 2^{L - \lfloor L/6 \rfloor}$ ($L := \ilog_2(X) + 1$), so $V(X)^6 \le 906^6 \cdot 1024\, X^5$. In particular, $V(X) \ll X^{5/6}$ establishes a power-saving $O(X^{5/6})$ exceptional-set bound for consecutive constancy of the prime-factor support $S(n) = S(n+1)$ of $g_n$---a support-level analogue of, rather than a refinement of, Wu and Chen's density-$1$ constancy theorem for reduced denominators $\{n : v_n = v_{n+1}\}$~\cite{WuChen2019} (whose exceptional set has size at least $\pi(X) \sim X / \log X$ since $v_{p^e} \neq v_{p^e - 1}$ at every prime power $p^e$).
+
+\medskip\noindent\textbf{Part (c).} For any $N \in \N$, choose $j := \max(96, N)$ (or any $j \ge \max(96, \ilog_2(\max(N, 1)) + 10)$) and put
+\[
+  H := \left\lfloor \frac{2^{\lfloor j/6 \rfloor}}{16000} \right\rfloor.
+\]
+Since $j \ge 96$ implies $\lfloor j/6 \rfloor \ge 16$, we have $H \ge \lfloor 65536 / 16000 \rfloor = 4 \ge 1$, and hence $2^{\lfloor j/6 \rfloor} < 16000(H + 1) \le 32000 H$. On $I := [2^j, 2^{j+1})$ of size $2^j$:
+\begin{itemize}
+  \item By part~(a) and Markov's inequality, fewer than $2^{j-2}$ integers $n \in I$ have $\omega(g_n) > 3200 \cdot 2^{2\lfloor j/5 \rfloor}$.
+  \item Every $n \in I$ whose $S$-plateau breaks within $[n, n+H]$ witnesses a transition $S(m) \neq S(m+1)$ at some $m \in [n, n+H) \subset [2^j, 2^{j+2})$. Summing the intermediate dyadic bound~\eqref{eq:dyadic-V} over scales $j$ and $j + 1$, the number of such $n \in I$ is at most $H \sum_{m \in [2^j, 2^{j+2})} |S(m) \SymDiff S(m+1)| \le H \cdot 906 \cdot 2^{j - \lfloor j/6 \rfloor} < 2^{j-2}$ (since $906 / 16000 < 1/4$).
+\end{itemize}
+Since $2^{j-2} + 2^{j-2} < 2^j$, there exists $n \in I$ surviving both exclusions. Because $j + 1 \le 6 + 6 \lfloor j/6 \rfloor$, we have $n < 2^{j+1} \le 64 (2^{\lfloor j/6 \rfloor})^6 \le 64 \cdot 32000^6 H^6$, while $n \ge 2^j \ge N$, $S(n+k) = S(n)$, and $\omega(g_{n+k})^5 = \omega(g_n)^5 \le 3200^5 (n+k)^2$ for all $0 \le k \le H$.
+\end{proof}
+
+\section{Quadratic Divisibility \texorpdfstring{$p^2 \mid g_n$}{p^2 | g_n}: Exact Criterion, \texorpdfstring{$\omega_2$}{omega_2}, Wolstenholme Unboundedness, and \texorpdfstring{$V_2$}{V_2} (Proof of Theorem~\ref{thm:squareful})}\label{sec:sq}
+
+\begin{proof}[Proof of Theorem~\ref{thm:squareful}]
+(a) (This is the exact integral two-digit form for $a_n$ of the classical $p$-adic reduction $H_{p m + r} \equiv p^{-1} H_m + H_r \pmod{p}$ studied by Eswarathasan--Levine~\cite{EswarathasanLevine1991} and Boyd~\cite{Boyd1994}.) Fix an odd prime $p \ge 3$ and $n \ge p^2$. Write $e := \ilog_p(n) \ge 2$, $d_e := \lfloor n / p^e \rfloor$, $d_1 := \lfloor (n \bmod p^e) / p^{e-1} \rfloor$, and $L_n = p^e M$ with $p \nmid M$. Partition $k \in \{1, \dots, n\}$ into three $p$-adic layers:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Lower layer $v_p(k) \le e - 2$:} Here $v_p(L_n / k) \ge 2$, so $p^2 \mid (L_n / k)$.
+  \item \emph{Top layer $v_p(k) = e$:} Writing $k = i p^e$ ($1 \le i \le d_e$), we have $L_n / k = M / i$, with $L_{d_e} \mid M$ and $p \nmid L_{d_e}$ (as $d_e < p$). Thus the top-layer sum equals $(M / L_{d_e}) a_{d_e}$.
+  \item \emph{Middle layer $v_p(k) = e - 1$:} Writing $k = u p^{e-1}$ with $u \in U := \{1 \le u \le d_e p + d_1 : p \nmid u\}$, we have $u \mid M$ and $L_n / k = p (M / u)$. In $\mathbb{F}_p$, $(M / u) \equiv M u^{-1} \pmod{p}$. Splitting $U$ into $d_e$ full blocks $\{m p + t : 0 \le m < d_e,\, 1 \le t \le p - 1\}$ plus the tail $\{d_e p + t : 1 \le t \le d_1\}$, each full block satisfies $\sum_{t=1}^{p-1} t^{-1} = 0$ in $\mathbb{F}_p$ (pairing $t$ with $p - t$ using $2 \not\equiv 0 \pmod p$). Thus the middle-layer sum is congruent modulo $p^2$ to $p M \sum_{t=1}^{d_1} t^{-1} \equiv p (M / L_{d_1}) a_{d_1} \pmod{p^2}$.
+\end{enumerate}
+Summing layers (1)--(3) modulo $p^2$ and multiplying by the $p$-adic unit $L_{d_e} L_{d_1}$ gives
+\[
+  L_{d_e} L_{d_1} a_n \equiv M \bigl(a_{d_e} L_{d_1} + p L_{d_e} a_{d_1}\bigr) \pmod{p^2}.
+\]
+Because $p \nmid M L_{d_e} L_{d_1}$, this proves $p^2 \mid a_n \iff p^2 \mid (a_{d_e} L_{d_1} + p L_{d_e} a_{d_1})$. Notice that this forces BOTH $p \mid a_{d_e}$ (so $d_e \in Z_{p,0}(p)$) and, upon dividing by $p$,
+\begin{equation}\label{eq:shifted-d1}
+  \sum_{t=1}^{d_1} t^{-1} = c_p(d_e) := -\overline{(a_{d_e}/p)}\, \overline{L_{d_e}}^{-1} \quad \text{in } \mathbb{F}_p,
+\end{equation}
+so $d_1 \in Z_{p, c_p(d_e)}(p)$.
+
+(b) Fix $j \ge 36$. Every $p \in S_2(n)$ for $n \in [2^j, 2^{j+1})$ satisfies $p \ge 3$ and $p^2 \le n < 2^{j+1}$, so $p \in P_q := [2^q, 2^{q+1}) \cap \PP_{\ge 3}$ for some $1 \le q \le \lfloor j/2 \rfloor$. Set $q_0 := \lfloor (j+1)/3 \rfloor + 1$:
+\begin{itemize}
+  \item \emph{Range 1 ($1 \le q < q_0$):} For fixed $p \in P_q$, $e := \ilog_p(n)$ takes at most $2$ values on $[2^j, 2^{j+1})$. Given $n$ with $p^2 \mid a_n$, define the collapsed index $m := d_e p^{e-1} + (n \bmod p^{e-1})$. Since $p m = d_e p^e + p(n \bmod p^{e-1}) < n + p^e \le 2n < 2^{j+2}$, we have $m < 2^{j+2-q}$. Conversely, $(e, m)$ uniquely determines $d_e$ and $n \bmod p^{e-1}$, leaving only $d_1 \in Z_{p, c_p(d_e)}(p)$, which has cardinality at most $16 \cdot 2^{2\lfloor q/3 \rfloor}$ by Lemma~\ref{lem:gapPoly}(a). Summing over at most $2^q$ primes $p \in P_q$ cancels $2^q$ and gives at most $128 \cdot 2^j \cdot 2^{2\lfloor q/3 \rfloor}$. Summing over $1 \le q < q_0$ yields at most $2048 \cdot 2^{j + 2\lfloor j/9 \rfloor}$.
+  \item \emph{Range 2 ($q_0 \le q \le \lfloor j/2 \rfloor$):} Here $p^3 \ge 2^{3q_0} > 2^{j+1} > n$, forcing $e = 2$ and $d_2 = \lfloor n / p^2 \rfloor < L := 2^{j+1-2q}$. Swapping the sum over $p \in P_q$ and $d_2 \in [1, L)$: each $d_2$ has at most $\omega(a_{d_2}) \le 5 d_2 \le 5 L$ prime factors $p \mid a_{d_2}$, producing at most $5 L^2$ pairs $(d_2, p)$. For each pair $(d_2, p)$, \eqref{eq:shifted-d1} and Lemma~\ref{lem:gapPoly}(a) allow at most $16 \cdot 2^{2\lfloor q/3 \rfloor}$ choices for $d_1$, and $n \bmod p$ takes at most $p < 2^{q+1}$ values. Hence the $q$-shell is bounded by
+  \[
+    5 L^2 \cdot 16 \cdot 2^{2\lfloor q/3 \rfloor} \cdot 2^{q+1}
+    = 640 \cdot 2^{2j - (3q - 2\lfloor q/3 \rfloor)}.
+  \]
+  The exponent $2j - (3q - 2\lfloor q/3 \rfloor)$ is strictly decreasing in $q$ and peaks at $q = q_0$ with value $\le j + 2\lfloor j/9 \rfloor$, so summing geometrically gives at most $1280 \cdot 2^{j + 2\lfloor j/9 \rfloor}$.
+\end{itemize}
+Adding both ranges gives $(2048 + 1280) 2^{j + 2\lfloor j/9 \rfloor} \le 8192 \cdot 2^{j + 2\lfloor j/9 \rfloor}$.
+
+(c) For any prime $p \ge 5$, Wolstenholme's theorem~\cite{Wolstenholme1862} states $p^2 \mid a_{p-1}$. Setting $d_e = d_1 = p - 1$ in part~(a) gives
+\[
+  a_{p-1} L_{p-1} + p L_{p-1} a_{p-1} = (p + 1) L_{p-1} a_{p-1} \equiv 0 \pmod{p^2}.
+\]
+Therefore, for every $e \ge 2$, every integer $n \in [p^{e+1} - p^{e-1},\, p^{e+1})$ has $\ilog_p(n) = e$ and top two base-$p$ digits $d_e = d_1 = p - 1$, hence satisfies $p^2 \mid g_n$.
+
+Now let $F$ be any finite set of primes $p \ge 5$ and $N \in \N$. Put $P := \max(\{5\} \cup F)$, $Q := 3 P^2 + 1$, $B := Q P$, and $K := \ilog_2(2 \max(N, P^3)) + 1$. For each $p \in F$ and $t \in \N$, define the multiplicative bucket $b(p, t) \in \{0, \dots, B-1\}$ as the least $b$ such that $(Q/(Q+1))^{b+1} \cdot 2^{tK} < p^{\ilog_p(2^{tK})}$ (well-defined because $((Q+1)/Q)^B \ge 1 + B/Q = 1 + P > p$ by Bernoulli's inequality). By the pigeonhole principle on $t \in \{0, \dots, B^{|F|}\}$, there exist $t_1 < t_2$ with $b(p, t_1) = b(p, t_2)$ for every $p \in F$.
+
+Setting $R := 2^{(t_2 - t_1) K} \ge 2^K$ and $m_p := \ilog_p(2^{t_2 K}) - \ilog_p(2^{t_1 K})$, the ratios satisfy
+\[
+  \frac{Q}{Q+1} p^{m_p} \le R < \frac{Q+1}{Q} p^{m_p} \qquad (\forall\, p \in F).
+\]
+Applying the downward shift $n := \lfloor Q R / (Q + 1) \rfloor$ yields $n \ge N$, $n < p^{m_p}$, and---since $(Q+1)^2 (p^2 - 1) \le Q^2 p^2$ for $Q \ge 3p^2 + 1$---also $p^{m_p} - p^{m_p - 2} \le n < p^{m_p}$ for every $p \in F$, whence $p^2 \mid g_n$ for all $p \in F$.
+
+(d) Fix $j \ge 66$. By Lemma~\ref{lem:Sr-step}(b) with $r = 2$, any $p \in S_2(n) \SymDiff S_2(n+1)$ satisfies $p \ge 3$, $p^2 \le n + 1$, and $p^{\ilog_p(n+1) - 1} \mid (n + 1)$. Consequently, the side $m \in \{n, n+1\}$ where $p^2 \mid g_m$ satisfies
+\[
+  m \bmod p^{\ilog_p(m) - 1} \in \{0,\, p^{\ilog_p(m) - 1} - 1\},
+\]
+so $m$ is uniquely determined by $(\ilog_p(m), d_e, d_1)$ together with a single bit $b \in \{0, 1\}$.
+
+Let $f(q)$ count such boundary pairs $(p, m)$ with $p \in P_q$ and $m \in [2^j, 2^{j+1})$. Note that at the right endpoint $n = 2^{j+1} - 1$, $n + 1 = 2^{j+1}$ has no odd prime divisors, so $S_2(2^{j+1} - 1) = S_2(2^{j+1})$ and every transition witness $m$ lies inside $[2^j, 2^{j+1})$. Hence
+\[
+  \sum_{n = 2^j}^{2^{j+1} - 1} |S_2(n) \SymDiff S_2(n+1)| \le 2 \sum_{q=1}^{\lfloor j/2 \rfloor} f(q).
+\]
+Split $q \in [1, \lfloor j/2 \rfloor]$ at $q_0 := \lfloor (j+1)/3 \rfloor + 1$ and $q_1 := \lfloor 4j / 11 \rfloor$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Small primes $1 \le q < q_0$:} For fixed $p \in P_q$, $e$ takes $2$ values, $d_e \in Z_{p,0}(p)$ takes $\le 16 \cdot 2^{2\lfloor q/3 \rfloor}$ values, $d_1 \in Z_{p, c_p(d_e)}(p)$ takes $\le 16 \cdot 2^{2\lfloor q/3 \rfloor}$ values, and $b \in \{0, 1\}$ takes $2$ values. Thus
+  \[
+    f(q) \le 2^q \cdot 1024 \cdot 2^{4\lfloor q/3 \rfloor} \le 1024 \cdot 2^{\lfloor 7q/3 \rfloor}.
+  \]
+  Summing over $q < q_0 \approx j/3$ gives at most $8192 \cdot 2^{\lfloor 26j/33 \rfloor}$ (since $7/9 = 77/99 < 78/99 = 26/33$).
+
+  \item \emph{Medium primes $q_0 \le q < q_1$:} Here $e = 2$ and $d_2 < L := 2^{j+1-2q} \le p$. By Lemma~\ref{lem:gapPoly}(a), $|Z_{p,0}(L)| \le 8 \cdot 2^{\lfloor 2(j+1-2q)/3 \rfloor}$ and $|Z_{p, c_p(d_2)}(p)| \le 16 \cdot 2^{2\lfloor q/3 \rfloor}$, so summing over $2^q$ primes and $2$ bits yields
+  \[
+    f(q) \le 256 \cdot 2^{\lfloor (2j + q + 2)/3 \rfloor}.
+  \]
+  Summing geometrically up to $q_1 = \lfloor 4j/11 \rfloor$ peaks at $(2j + 4j/11)/3 = 26j/33$, contributing at most $3072 \cdot 2^{\lfloor 26j/33 \rfloor}$.
+
+  \item \emph{Large primes $q_1 \le q \le \lfloor j/2 \rfloor$:} Still $e = 2$ and $d_2 < L = 2^{j+1-2q}$. Swapping the sum over $p \in P_q$ and $d_2 \in [1, L)$ uses $\omega(a_{d_2}) \le 5 d_2 \le 5 L$, giving at most $5 L^2$ pairs $(d_2, p)$, each with at most $2 \cdot 16 \cdot 2^{2\lfloor q/3 \rfloor}$ choices for $(d_1, b)$. Hence
+  \[
+    f(q) \le 160 \cdot 2^{2(j+1-2q) + 2\lfloor q/3 \rfloor} \ll 2^{2j - \frac{10}{3} q},
+  \]
+  which decays geometrically from $q = q_1 = \lfloor 4j/11 \rfloor$ (where $2j - \frac{10}{3} \cdot \frac{4}{11} j = 26j/33$), contributing at most $20480 \cdot 2^{\lfloor 26j/33 \rfloor}$.
+\end{enumerate}
+Ranges~(2) and~(3) balance exactly at $\frac{2j + q}{3} = 2j - \frac{10}{3} q \iff q = \frac{4}{11} j$, giving the exponent $26/33$. Combining all three ranges yields
+\begin{equation}\label{eq:dyadic-V2}
+  \sum_{n \in [2^j, 2^{j+1})} |S_2(n) \SymDiff S_2(n+1)| \le 65536 \cdot 2^{\lfloor 26j/33 \rfloor} \qquad (j \ge 66).
+\end{equation}
+Summing dyadically (handling $X < 2^{66}$ directly via $|S_2(n)| \le n$) and raising to the $33$rd power gives $V_2(X)^{33} \le (2^{82})^{33} X^{26}$.
+
+(e) Given $N \in \N$, set $j := \max(N, 99)$, $m := \lfloor 26j/33 \rfloor + 18 \in [1, j]$, $H := 2^{j - m} \ge 1$, and $C := 32768 \cdot 2^{2\lfloor j/9 \rfloor}$. Partition $[2^j, 2^{j+1})$ into $2^m$ disjoint blocks $I_b := [2^j + b H,\, 2^j + (b+1) H)$ ($0 \le b < 2^m$) of length $H$:
+\begin{itemize}
+  \item By the intermediate dyadic bound~\eqref{eq:dyadic-V2}, $\sum_{x \in [2^j, 2^{j+1})} |S_2(x) \SymDiff S_2(x+1)| \le 65536 \cdot 2^{\lfloor 26j/33 \rfloor} < 131072 \cdot 2^{\lfloor 26j/33 \rfloor} = 2^{m - 1}$, so strictly fewer than $2^{m - 1}$ blocks contain any $S_2$-transition.
+  \item By part~(b), $\sum_{x \in [2^j, 2^{j+1})} \omega_2(g_x) \le 8192 \cdot 2^{j + 2\lfloor j/9 \rfloor} = 16384 \cdot 2^{2\lfloor j/9 \rfloor} \cdot 2^{j - 1} < C \cdot 2^{j - 1} = 2^{m - 1} (C H)$, so strictly fewer than $2^{m - 1}$ blocks have $\sum_{x \in I_b} \omega_2(g_x) \ge C H$.
+\end{itemize}
+Hence some block $I_b$ avoids both bad conditions. Setting $n := 2^j + b H \ge 2^j > j \ge N$, we have $S_2(n + k) = S_2(n)$ for all $0 \le k \le H$; consequently $H \omega_2(g_n) = \sum_{x \in I_b} \omega_2(g_x) < C H$, so $\omega_2(g_{n+k}) = \omega_2(g_n) < C$ and $\omega_2(g_{n+k})^9 \le 32768^9 (n + k)^2$ for all $0 \le k \le H$. Finally,
+\[
+  33(19 + j - m) = 33\bigl(1 + j - \lfloor 26j/33 \rfloor\bigr) \ge 33 + 7j > 7(j + 1),
+\]
+so $n^7 < (2^{j+1})^7 \le (2^{19 + j - m})^{33} = (2^{19} H)^{33}$ uniformly for every $j \ge 99$.
+\end{proof}
+
+\section{Simultaneous Finite-Prime and Crown-Avoidance Plateaus (Proof of Theorem~\ref{thm:crown-plateaus})}\label{sec:crown}
+
+To avoid any fixed finite set of primes $F$ simultaneously throughout an entire dyadic slice $I_{\mathrm{slice}}(j) := [5 \cdot 2^{j-2},\, 6 \cdot 2^{j-2}) \subset [2^j, 2^{j+1})$, we use the following elementary leading-digit criterion: if a prime $p$ satisfies $p^e \le 5 \cdot 2^{j-2}$ and $6 \cdot 2^{j-2} \le 2 p^e$, then every $n \in I_{\mathrm{slice}}(j)$ has $\ilog_p(n) = e$ and leading base-$p$ digit $\lfloor n / p^e \rfloor = 1$, whence $p \nmid g_n$ (since $a_1 = 1$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:crown-plateaus}]
+Fix a finite set of primes $F$ and set $K := \prod_{p \in F} (9p)$, $R := \ilog_2(4K) + 1$, and $C_F := 40000 K R$.
+
+\emph{Step 1 (Existence of positive-density scales for simultaneous $F$-avoidance).} Let $M \ge 180$ be arbitrary. For each $x \in [0, 4 K M)$ and each $p \in F$, define the geometric ratio-$10/9$ bucket $b(x, p) \in \{0, \dots, 9p - 1\}$ as the largest $b < 9p$ satisfying
+\[
+  10^b \cdot p^{\ilog_p(2^x)} \le 9^b \cdot 2^x
+\]
+(equivalently, $(10/9)^b \le 2^x / p^{\ilog_p(2^x)} = p^{\{x \log_p 2\}}$, tracking the fractional part of $x \log_p 2$). Because $(10/9)^{9p} \ge 1 + p > p$ by Bernoulli's inequality and $2^x < p \cdot p^{\ilog_p(2^x)}$, this partitions $[1, p)$ into $9p$ buckets satisfying $9^{b+1} \cdot 2^x < 10^{b+1} \cdot p^{\ilog_p(2^x)}$.
+
+The map $x \mapsto (b(x, p))_{p \in F}$ takes at most $K = \prod_{p \in F} (9p)$ values on $[0, 4 K M)$, so by the pigeonhole principle some fiber $C \subseteq [0, 4 K M)$ has $|C| \ge 4M$. Let $x_0 := \min C$ and put $D := \{x - x_0 : x \in C,\, x - x_0 \ge M\} \subseteq [M, 4 K M)$. Then $|D| \ge 4M - M = 3M$, and for every $j = x - x_0 \in D$ and every $p \in F$, setting $e_p := \ilog_p(2^x) - \ilog_p(2^{x_0})$ cancels the common bucket $b(x, p) = b(x_0, p)$ and yields
+\[
+  9\, p^{e_p} < 10 \cdot 2^j \qquad \text{and} \qquad 9 \cdot 2^j < 10\, p^{e_p}.
+\]
+In particular, $p^{e_p} \le \frac{10}{9} \cdot 2^j < \frac{5}{4} \cdot 2^j = 5 \cdot 2^{j-2}$ and $6 \cdot 2^{j-2} = \frac{3}{2} \cdot 2^j < \frac{18}{10} \cdot 2^j < 2\, p^{e_p}$ (since $j \ge M \ge 180$), so every $n \in I_{\mathrm{slice}}(j)$ avoids all $p \in F$.
+
+Finally, cover $[M, 4 K M)$ by the $R = \ilog_2(4K) + 1$ dyadic shells $[2^s M,\, 2^{s+1} M)$ ($0 \le s < R$; note $2^R > 4K$ and $2^R \le 8K$). By the pigeonhole principle, some shell $s \in \{0, \dots, R - 1\}$ satisfies $R\, |D \cap [2^s M, 2^{s+1} M)| \ge |D| \ge 3M$. Setting $J := 2^{s+1} M \ge 2M$ (so $J \le 2^R M \le 8 K M$) and $G := D \cap [J/2, J) \subseteq [\lfloor J/2 \rfloor, J)$, we obtain
+\[
+  8 K R \cdot |G| \ge 24 K M \ge 3 J.
+\]
+
+\emph{Step 2 (Dyadic-average crown avoidance on $G$).} For each $j \in [\lfloor J/2 \rfloor, J)$, define the crown bad set
+\[
+  B_0(j) := \left\{n \in [2^j, 2^{j+1}) : \exists\, p \in S(n),\;
+    \left\lfloor \frac{n}{p^{\ilog_p(n)}} \right\rfloor \le \left\lfloor \frac{\ilog_2(n)^2}{C_F\, \ilog_p(n)^3} \right\rfloor\right\}.
+\]
+For $1 \le e \le J$, put $D(e) := \lfloor J^2 / (C_F e^3) \rfloor$. If $n \in B_0(j)$ is witnessed by $(p, e)$ with $e = \ilog_p(n)$ and leading digit $d = \lfloor n / p^e \rfloor \le D(e)$, then $p \mid a_d \le 2^{5d}$ and $p^e \ge n / (d+1) \ge 2^{\lfloor J/3 \rfloor}$ (since $j \ge \lfloor J/2 \rfloor$ and $2 D(e) \le 2^{\lfloor J/6 \rfloor}$ for $J \ge 180$, so $\lfloor J/2 \rfloor - \lfloor J/6 \rfloor \ge \lfloor J/3 \rfloor$). Hence the number $T(d, e)$ of such primes $p$ satisfies $T(d, e) \cdot \lfloor J/3 \rfloor \le 5 e d$. Summing over $d \in [1, D(e)]$ and weighting by $2^{J-j}$ across $j \in [\lfloor J/2 \rfloor, J)$ yields the dyadic-average bound
+\[
+  \left\lfloor \frac{J}{3} \right\rfloor \sum_{j = \lfloor J/2 \rfloor}^{J - 1} 2^{J - j} |B_0(j)|
+  \le 20 \cdot 2^J \sum_{e=1}^{J} e D(e)
+  \le 40 \cdot 2^J \cdot \left\lfloor \frac{J^2}{C_F} \right\rfloor,
+\]
+using $\sum_{e=1}^J e^{-2} \le 2$. Because $8 K R \cdot |G| \ge 3 J$ and $C_F = 40000 K R$, averaging over $j \in G$ yields a scale $j \in G$ (with $j \ge \lfloor J/2 \rfloor \ge M$) satisfying
+\[
+  \frac{|B_0(j)|}{2^j} \;\le\; \frac{40 J^2 / (40000 K R)}{\lfloor J/3 \rfloor \cdot 3 J / (8 K R)}
+  \;=\; \frac{J}{375 \lfloor J/3 \rfloor}
+  \;<\; \frac{1}{120}
+  \qquad (\text{for all } J \ge 360),
+\]
+and in particular
+\begin{equation}\label{eq:crown-small}
+  32\, |B_0(j)| < 2^j.
+\end{equation}
+
+\emph{Step 3 (Completion of the proof).} Apply Steps~1--2 with $M := \max(180,\, \ilog_2(N) + 10)$ to obtain $j \in G$ with $j \ge M$ satisfying~\eqref{eq:crown-small} (note that crown avoidance in (iii) becomes non-vacuous once $\ilog_2(n) \ge \sqrt{C_F}$ and applies nontrivially to exponents $e \le (\ilog_2(n)^2 / C_F)^{1/3}$), and restrict to the left half-slice $I_{\mathrm{half}} := [5 \cdot 2^{j-2},\, 11 \cdot 2^{j-3})$ of cardinality $2^{j-3}$. Put $H := \lfloor 2^{\lfloor j/6 \rfloor} / 32000 \rfloor \ge 1$ (since $j \ge 180 \implies 2^{\lfloor j/6 \rfloor} \ge 2^{30} \gg 32000$); note $H < 2^{j-3}$, so for every $n \in I_{\mathrm{half}}$ and $0 \le k \le H$ we have $n + k \in I_{\mathrm{slice}}(j)$, ensuring automatic $F$-avoidance on the entire plateau $[n, n+H]$. Inside $I_{\mathrm{half}}$, we exclude three bad sets:
+\begin{itemize}
+  \item $B_{\mathrm{crown}} := I_{\mathrm{half}} \cap B_0(j)$: by~\eqref{eq:crown-small}, $4 |B_{\mathrm{crown}}| < 2^{j-3}$.
+  \item $B_\omega := \{n \in I_{\mathrm{half}} : \omega(g_n) > 25600 \cdot 2^{2\lfloor j/5 \rfloor}\}$: by Theorem~\ref{thm:support-var}(a), $32 |B_\omega| \le 2^j$, so $4 |B_\omega| \le 2^{j-3}$.
+  \item $B_{\mathrm{break}} := \{n \in I_{\mathrm{half}} : \exists\, k < H,\, S(n+k) \neq S(n+k+1)\}$: by the intermediate dyadic bound~\eqref{eq:dyadic-V} on $[2^j, 2^{j+1})$, $32 |B_{\mathrm{break}}| \le 32 H \cdot 302 \cdot 2^{j - \lfloor j/6 \rfloor} < 2^j$, so $4 |B_{\mathrm{break}}| < 2^{j-3}$.
+\end{itemize}
+Because $|B_{\mathrm{crown}}| + |B_\omega| + |B_{\mathrm{break}}| < \frac{3}{4} \cdot 2^{j-3} < |I_{\mathrm{half}}|$, some $n \in I_{\mathrm{half}}$ survives all three exclusions. Every $0 \le k \le H$ then satisfies $S(n+k) = S(n)$, $F \cap S(n+k) = \emptyset$, $\omega(g_{n+k})^5 \le 25600^5 (n+k)^2$, and $\lfloor n / p^{\ilog_p(n)} \rfloor > \lfloor \ilog_2(n)^2 / (C_F\, \ilog_p(n)^3) \rfloor$ for all $p \in S(n+k) = S(n)$, with $64 \cdot 64000^6 H^6 \ge n$ (since $2^{\lfloor j/6 \rfloor} < 32000(H+1) \le 64000 H$).
+\end{proof}
+
+\section{Architecture, Formal Verification, and the Open Core}\label{sec:formal}
+
+Figure~\ref{fig:architecture} summarizes the logical dependency graph connecting the structural layers proved in this paper.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\footnotesize, minimum height=0.85cm, inner sep=4pt, fill=gray!6},
+  arr/.style={->, >=stealth, thick}
+]
+  \node[box, text width=3.6cm] (rig) at (0, 3.2) {\textbf{Step Rigidity}\\Sec.~\ref{sec:padic} (Lem.~\ref{lem:Sr-step} \& Thm.~\ref{thm:padic-rigidity})};
+  \node[box, text width=3.6cm] (gap) at (4.4, 3.2) {\textbf{Gap Polynomial}\\Lem.~\ref{lem:gapPoly} ($Z_{p,c}$ \& Dual Block)};
+  \node[box, text width=3.6cm] (twod) at (8.8, 3.2) {\textbf{Two-Digit $p^2$ Lift}\\Thm.~\ref{thm:squareful}(a) \& Wolstenholme};
+
+  \node[box, text width=3.6cm] (om1) at (2.2, 1.5) {\textbf{First-Order Theory}\\Thm.~\ref{thm:support-var} ($\omega \ll X^{2/5}$, $V \ll X^{5/6}$, $n^{1/6}$ plateaus)};
+  \node[box, text width=3.6cm] (om2) at (6.6, 1.5) {\textbf{Quadratic $p^2$ Theory}\\Thm.~\ref{thm:squareful}(b--e) ($\omega_2 \ll X^{2/9}$, $V_2 \ll X^{26/33}$, $n^{7/33}$ plateaus)};
+
+  \node[box, text width=6.4cm] (crown) at (4.4, -0.2) {\textbf{Simultaneous Finite-Prime \& Crown Avoidance}\\Thm.~\ref{thm:crown-plateaus} ($n^{1/6}$ frozen plateaus avoiding $F$ \& crowns)};
+
+  \draw[arr] (rig) -- (om1);
+  \draw[arr] (gap) -- (om1);
+  \draw[arr] (rig) -- (om2);
+  \draw[arr] (gap) -- (om2);
+  \draw[arr] (twod) -- (om2);
+  \draw[arr] (om1) -- (crown);
+\end{tikzpicture}
+\caption{Logical architecture of the 14 formally verified theorems in \texttt{anc/Erdos291Core.lean}.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Machine Verification in Lean~4}
+All 14 theorems in Theorems~\ref{thm:padic-rigidity}--\ref{thm:crown-plateaus} have been formalized and kernel-verified in Lean~4.35.0-rc2 (\texttt{leanprover/lean4:v4.35.0-rc2}) with Mathlib pinned to commit \texttt{06535612} inside the self-contained ancillary file \texttt{anc/Erdos291Core.lean} (8,382 lines, 139 private declarations---110 lemmas, 26 theorems, and 3 helper definitions---and 14 public theorems under \texttt{namespace Erdos291}; note that the $r = 1$ sharpness witness $g_5 = 1, g_6 = 3$ noted in Theorem~\ref{thm:padic-rigidity}(a) is an elementary arithmetic remark outside the formal theorem statement). Because the file uses Lean~4.35's \texttt{module} / \texttt{public import Mathlib} syntax, verification is reproduced by running \texttt{lake build Erdos291Core} inside the \texttt{anc/} directory (using the bundled \texttt{lakefile.toml}, \texttt{lake-manifest.json}, and \texttt{lean-toolchain}). Every public theorem statement uses only standard Mathlib primitives (finite intervals, least common multiple, greatest common divisor, prime factors, symmetric difference, $p$-adic valuation, integer logarithm, and coprimality) with zero custom definitions, compiles with zero errors and zero warnings under \texttt{-DwarningAsError=true}, and depends strictly on Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero \texttt{sorry}, zero custom axioms). Table~\ref{tab:lean-map} gives the exact correspondence between paper results and Lean declarations.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Declaration (\texttt{Erdos291.*})} & \textbf{Summary} \\
+\midrule
+Thm.~\ref{thm:padic-rigidity}(a) & \texttt{card\_symmDiff\_rpow\_support\_le} & $|S_r(n) \SymDiff S_r(n+1)| \le r$ \\
+Thm.~\ref{thm:padic-rigidity}(b) & \texttt{padicValNat\_gcd\_jump\_rigidity} & $p \mid (n+1)$, $\ilog_p(n+1) \le \min + v_p(n+1)$ \\
+Thm.~\ref{thm:padic-rigidity}(c) & \texttt{lcm\_div\_gcd\_Ioc\_dvd} & $\lcm(g_a, g_b) / \gcd(g_a, g_b) \mid \prod_{a+1}^b m$ \\
+Thm.~\ref{thm:padic-rigidity}(d) & \texttt{gcd\_prime\_pow\_eq\_div} & $g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}$ \\
+Thm.~\ref{thm:padic-rigidity}(e) & \texttt{coprime\_boundary\_dominant\_prime\_pow} & Coprimality flip $\Rightarrow \exists\, p \ge 3,\, p^{\ilog_p(n+1)} \mid n+1$ \\
+\midrule
+Thm.~\ref{thm:support-var}(a) & \texttt{dyadic\_sum\_omega\_gcd\_two\_fifths\_le} & $\sum_{[2^j, 2^{j+1})} \omega(g_n) \le 800 \cdot 2^{j + 2\lfloor j/5 \rfloor}$ \\
+Thm.~\ref{thm:support-var}(b) & \texttt{support\_total\_variation\_five\_sixths} & $V(X)^6 \le 906^6 \cdot 1024\, X^5$ \\
+Thm.~\ref{thm:support-var}(c) & \texttt{infinitely\_many\_rigid\_low\_omega\_plateaus} & $H \gg n^{1/6}$ frozen $S$-plateaus, $\omega \ll n^{2/5}$ \\
+\midrule
+Thm.~\ref{thm:squareful}(a) & \texttt{prime\_sq\_dvd\_harmA\_iff\_two\_digits} & Exact two-digit criterion for $p^2 \mid a_n$ \\
+Thm.~\ref{thm:squareful}(b) & \texttt{dyadic\_sum\_omega\_sq\_gcd\_two\_ninths\_le} & $\sum_{[2^j, 2^{j+1})} \omega_2(g_n) \le 8192 \cdot 2^{j + 2\lfloor j/9 \rfloor}$ \\
+Thm.~\ref{thm:squareful}(c) & \texttt{infinitely\_many\_sq\_primes\_ge\_five\_dvd\_gcd} & $\forall F \subset \PP_{\ge 5}$, $\exists\, n \ge N$, $\forall p \in F,\, p^2 \mid g_n$ \\
+Thm.~\ref{thm:squareful}(d) & \texttt{sq\_support\_total\_variation\_le} & $V_2(X)^{33} \le (2^{82})^{33} X^{26}$ \\
+Thm.~\ref{thm:squareful}(e) & \texttt{infinitely\_many\_frozen\_sq\_support\_plateaus} & $H \gg n^{7/33}$ frozen $S_2$-plateaus, $\omega_2 \ll n^{2/9}$ \\
+\midrule
+Thm.~\ref{thm:crown-plateaus} & \texttt{simultaneous\_finite\_and\_crown\_avoidance\_plateaus} & $H \gg n^{1/6}$ plateaus avoiding $F$ \& crowns \\
+\bottomrule
+\end{tabular}
+\caption{Exact correspondence between paper theorems and pure-Mathlib Lean~4 declarations in \texttt{anc/Erdos291Core.lean}.}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{The Remaining Mid-Bulk Obstruction}
+As established in Remark~\ref{rem:tier4}, uniform positive-density slice avoidance fails for every finite set $F$ of primes ($\limsup_{j \to \infty} |B_j|/2^{j-2} = 1$, even along scales where $F \cap S(n) = \emptyset$ on all of $I_{\mathrm{slice}}(j)$), confirming independently of Shiu's heuristic conjecture~\cite{Shiu2016} (motivated by Boyd's critical Galton--Watson branching model with $\mathrm{Poisson}(1)$ offspring counts~\cite{Boyd1994}, which predicts $d(\{n : g_n = 1\}) = 0$ and extreme-value maximum of $|Z_{p,0}(p)|$ over primes $p \le X$ scaling only as $O(\log X / \log\log X)$) that positive-density slice methods stop short of Conjecture~\ref{conj:291}.
+
+From the first-moment side, our dual prime-block bound (Lemma~\ref{lem:gapPoly}(b)) improves over a prime-by-prime application of Sanna's truncated bound $|Z_{p,0}(W)| \ll W^{2/3}$ ($W = 2^{j+1-q}$, giving $O(2^{22j/15})$ at $q = 3j/5$ and optimizing at $q = 4j/7$ to $O(2^{j + 3j/7})$, whereas full-range $|Z_{p,0}(p)| \ll p^{2/3}$ optimizes at $q = 6j/11$ to $O(2^{j + 5j/11})$) down to $O(2^{j + 2j/5})$. Yet even if $|Z_{p,0}(p)| = O(1)$ held uniformly for all primes $p$, the first-moment sum $\sum_{p \le n} 1/p \sim \log\log n$ would still diverge. Note also that Wu and Chen's improvement~\cite{WuChen2017} sharpens the \emph{single-prime} $x$-exponent for $J_p$, whereas Lemma~\ref{lem:gapPoly}(b) operates on the digit range $d < p$ across dyadic prime blocks. Resolving Conjecture~\ref{conj:291} therefore requires sparse or sieve-theoretic constructions producing isolated coprime indices rather than positive-density slice avoidance.
+
+\section*{Acknowledgements}
+The author thanks the Lean~4 and Mathlib communities and Thomas Bloom's Erd\H{o}s Problems database~\cite{BloomErdos291}. We gratefully acknowledge the prior Palomar Registry formalization of the divisibility half ($\gcd(a_n, L_n) > 1$ infinitely often) by Alexander Wilms~\cite{Wilms2026}; all results in the present work were developed and verified independently and focus on quantitative step rigidity, prime-power support variation, frozen plateaus, quadratic $p^2$ divisibility, and simultaneous finite-prime and crown-avoidance plateaus. Exploratory theorem discovery and Lean~4 proof search were conducted using the author's human-in-the-loop AI-assisted proving harness (\texttt{proof\_harness}); every mathematical statement, literature comparison, and proof in this manuscript was audited by the author and independently machine-checked by the Lean~4 kernel.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

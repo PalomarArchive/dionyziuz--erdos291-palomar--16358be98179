@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos291.dyadic_sum_omega_gcd_two_fifths_le",
+    "Erdos291.support_total_variation_five_sixths",
+    "Erdos291.infinitely_many_rigid_low_omega_plateaus",
+    "Erdos291.prime_sq_dvd_harmA_iff_two_digits",
+    "Erdos291.dyadic_sum_omega_sq_gcd_two_ninths_le",
+    "Erdos291.infinitely_many_sq_primes_ge_five_dvd_gcd",
+    "Erdos291.sq_support_total_variation_le",
+    "Erdos291.infinitely_many_frozen_sq_support_plateaus",
+    "Erdos291.simultaneous_finite_and_crown_avoidance_plateaus",
+    "Erdos291.card_symmDiff_rpow_support_le",
+    "Erdos291.padicValNat_gcd_jump_rigidity",
+    "Erdos291.lcm_div_gcd_Ioc_dvd",
+    "Erdos291.gcd_prime_pow_eq_div",
+    "Erdos291.coprime_boundary_dominant_prime_pow"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
