@@ -7435,7 +7435,7 @@ private theorem c45_coprime_boundary_dominant_prime_pow {n : ℕ} (hn : 1 ≤ n)
       Nat.Coprime
         (∑ i ∈ Finset.Icc 1 (n + 1), ((Finset.Icc 1 (n + 1)).lcm fun x => x) / i)
         ((Finset.Icc 1 (n + 1)).lcm fun x => x))) :
-    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 := by
+    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ∣ n + 1 ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 := by
   rw [c45_coprime_iff_rpowSupport_one_eq_empty n,
       c45_coprime_iff_rpowSupport_one_eq_empty (n + 1)] at hcross
   have hne : c43_rpowSupport 1 n ≠ c43_rpowSupport 1 (n + 1) := by
@@ -7445,13 +7445,15 @@ private theorem c45_coprime_boundary_dominant_prime_pow {n : ℕ} (hn : 1 ≤ n)
     intro hbot
     exact hne (symmDiff_eq_bot.mp hbot)
   obtain ⟨p, hp_mem⟩ := Finset.nonempty_iff_ne_empty.mpr hsd_ne
-  have ⟨hp, _, hdvd⟩ := c43_mem_symmDiff_rpow_support_imp_pow_dvd hn le_rfl hp_mem
+  have ⟨hp, hlog, hdvd⟩ := c43_mem_symmDiff_rpow_support_imp_pow_dvd hn le_rfl hp_mem
   have hp3 : 3 ≤ p := by
     rcases Finset.mem_symmDiff.mp hp_mem with ⟨h1, _⟩ | ⟨h2, _⟩
     · exact c43_three_le_of_mem_rpowSupport hn le_rfl h1
     · exact c43_three_le_of_mem_rpowSupport (by omega) le_rfl h2
-  refine ⟨p, hp, hp3, ?_⟩
-  simpa only [Nat.add_sub_cancel] using hdvd
+  have hdvd' : p ^ (Nat.log p (n + 1)) ∣ n + 1 := by
+    simpa only [Nat.add_sub_cancel] using hdvd
+  have hp_dvd : p ∣ n + 1 := dvd_trans (dvd_pow_self p (by omega)) hdvd'
+  exact ⟨p, hp, hp3, hp_dvd, hdvd'⟩
 
 private lemma c45_padicValNat_gcd_le_log {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) :
     padicValNat p
@@ -8376,7 +8378,7 @@ theorem coprime_boundary_dominant_prime_pow {n : ℕ} (hn : 1 ≤ n)
       Nat.Coprime
         (∑ i ∈ Finset.Icc 1 (n + 1), ((Finset.Icc 1 (n + 1)).lcm fun x => x) / i)
         ((Finset.Icc 1 (n + 1)).lcm fun x => x))) :
-    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 :=
+    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ∣ n + 1 ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 :=
   c45_coprime_boundary_dominant_prime_pow hn hcross
 
 end Erdos291

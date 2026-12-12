@@ -101,7 +101,7 @@ For all positive integers $n, r, a, b$ with $a \le b$, every prime $p$, and ever
     \frac{\lcm(g_a, g_b)}{\gcd(g_a, g_b)} \;\Big|\; \prod_{m=a+1}^{b} m.
   \]
   \item \emph{Exact prime-power gcd stripping:} $g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}$.
-  \item \emph{Coprime-boundary dominant prime-power pinning:} If the truth value of $\gcd(a_n, L_n) = 1$ changes between $n$ and $n+1$ (in either direction), then there exists an odd prime $p \ge 3$ such that $p^{\ilog_p(n+1)} \mid (n+1)$.
+  \item \emph{Coprime-boundary dominant prime-power pinning:} If the truth value of $\gcd(a_n, L_n) = 1$ changes between $n$ and $n+1$ (in either direction), then there exists an odd prime $p \ge 3$ such that $p \mid (n+1)$ and $p^{\ilog_p(n+1)} \mid (n+1)$.
 \end{enumerate}
 \end{theorem}
 
@@ -515,7 +515,7 @@ Thm.~\ref{thm:padic-rigidity}(a) & \texttt{card\_symmDiff\_rpow\_support\_le} & 
 Thm.~\ref{thm:padic-rigidity}(b) & \texttt{padicValNat\_gcd\_jump\_rigidity} & $p \mid (n+1)$, $\ilog_p(n+1) \le \min + v_p(n+1)$ \\
 Thm.~\ref{thm:padic-rigidity}(c) & \texttt{lcm\_div\_gcd\_Ioc\_dvd} & $\lcm(g_a, g_b) / \gcd(g_a, g_b) \mid \prod_{a+1}^b m$ \\
 Thm.~\ref{thm:padic-rigidity}(d) & \texttt{gcd\_prime\_pow\_eq\_div} & $g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}$ \\
-Thm.~\ref{thm:padic-rigidity}(e) & \texttt{coprime\_boundary\_dominant\_prime\_pow} & Coprimality flip $\Rightarrow \exists\, p \ge 3,\, p^{\ilog_p(n+1)} \mid n+1$ \\
+Thm.~\ref{thm:padic-rigidity}(e) & \texttt{coprime\_boundary\_dominant\_prime\_pow} & Flip $\Rightarrow \exists\, p \ge 3,\, p \mid n+1,\, p^{\ilog_p(n+1)} \mid n+1$ \\
 \midrule
 Thm.~\ref{thm:support-var}(a) & \texttt{dyadic\_sum\_omega\_gcd\_two\_fifths\_le} & $\sum_{[2^j, 2^{j+1})} \omega(g_n) \le 800 \cdot 2^{j + 2\lfloor j/5 \rfloor}$ \\
 Thm.~\ref{thm:support-var}(b) & \texttt{support\_total\_variation\_five\_sixths} & $V(X)^6 \le 906^6 \cdot 1024\, X^5$ \\
@@ -542,7 +542,74 @@ From the first-moment side, our dual prime-block bound (Lemma~\ref{lem:gapPoly}(
 \section*{Acknowledgements}
 The author thanks the Lean~4 and Mathlib communities and Thomas Bloom's Erd\H{o}s Problems database~\cite{BloomErdos291}. We gratefully acknowledge the prior Palomar Registry formalization of the divisibility half ($\gcd(a_n, L_n) > 1$ infinitely often) by Alexander Wilms~\cite{Wilms2026}; all results in the present work were developed and verified independently and focus on quantitative step rigidity, prime-power support variation, frozen plateaus, quadratic $p^2$ divisibility, and simultaneous finite-prime and crown-avoidance plateaus. Exploratory theorem discovery and Lean~4 proof search were conducted using the author's human-in-the-loop AI-assisted proving harness (\texttt{proof\_harness}); every mathematical statement, literature comparison, and proof in this manuscript was audited by the author and independently machine-checked by the Lean~4 kernel.
 
-\bibliographystyle{amsplain}
-\bibliography{references}
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{BloomErdos291}
+Thomas~F. Bloom, \emph{{Erd{\H{o}}s} {Problem} \#291},
+  \url{https://www.erdosproblems.com/291}, 2026.
+
+\bibitem{Boyd1994}
+David~W. Boyd, \emph{A $p$-adic study of the partial sums of the harmonic
+  series}, Experimental Mathematics \textbf{3} (1994), no.~4, 287--302.
+
+\bibitem{CarofiglioCherubiniGambini2026}
+Leonardo Carofiglio, Giacomo Cherubini, and Alessandro Gambini, \emph{On
+  {Eswarathasan--Levine} and {Boyd}'s conjectures for harmonic numbers},
+  Bulletin of the Australian Mathematical Society \textbf{113} (2026), 15--25.
+
+\bibitem{ErdosGraham1980}
+Paul Erd{\H{o}}s and Ronald~L. Graham, \emph{Old and new problems and results
+  in combinatorial number theory}, Monographies de L'Enseignement
+  Math{\'e}matique, vol.~28, Universit{\'e} de Gen{\`e}ve, 1980.
+
+\bibitem{EswarathasanLevine1991}
+Arulappah Eswarathasan and Eugene Levine, \emph{$p$-integral harmonic sums},
+  Discrete Mathematics \textbf{91} (1991), no.~3, 249--257.
+
+\bibitem{Sanna2016}
+Carlo Sanna, \emph{On the $p$-adic valuation of harmonic numbers}, Journal of
+  Number Theory \textbf{166} (2016), 41--46.
+
+\bibitem{Shiu2016}
+Peter Shiu, \emph{The denominators of harmonic numbers}, arXiv:1607.02863,
+  2016.
+
+\bibitem{Wilms2026}
+Alexander Wilms, \emph{{Erd{\H{o}}s} {Problem} 291: {Steinerberger}'s criterion
+  for $p \mid (a_n, {L}_n)$}, Palomar Registry entry PALOMAR-2026-11-28-000053
+  (Apache-2.0), 2026.
+
+\bibitem{Wolstenholme1862}
+Joseph Wolstenholme, \emph{On certain properties of prime numbers}, Quarterly
+  Journal of Pure and Applied Mathematics \textbf{5} (1862), 35--39.
+
+\bibitem{WuChen2017}
+Bing-Ling Wu and Yong-Gao Chen, \emph{On certain properties of harmonic
+  numbers}, Journal of Number Theory \textbf{175} (2017), 66--86.
+
+\bibitem{WuChen2018}
+\bysame, \emph{On the denominators of harmonic numbers}, Comptes Rendus
+  Math{\'e}matique \textbf{356} (2018), no.~2, 129--132.
+
+\bibitem{WuChen2019}
+\bysame, \emph{On the denominators of harmonic numbers, {II}}, Journal of
+  Number Theory \textbf{200} (2019), 397--406.
+
+\bibitem{WuYan2022}
+Bing-Ling Wu and Xiao-Hui Yan, \emph{On the denominators of harmonic numbers.
+  {IV}}, Comptes Rendus Math{\'e}matique \textbf{360} (2022), 53--57.
+
+\bibitem{YanWu2023}
+Xiao-Hui Yan and Bing-Ling Wu, \emph{On the denominators of harmonic numbers,
+  {III}}, Periodica Mathematica Hungarica \textbf{87} (2023), 498--507.
+
+\end{thebibliography}
 
 \end{document}

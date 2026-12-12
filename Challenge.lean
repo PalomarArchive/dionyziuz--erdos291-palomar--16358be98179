@@ -21,24 +21,24 @@ machine-verified theorems across four complementary regimes governing the prime-
 `S(n) = primeFactors(g_n)`, the squareful support `S_2(n) = {p ∈ S(n) : p^2 ∣ g_n}`, the higher
 prime-power supports `S_r(n) = {p ∈ S(n) : p^r ∣ g_n}`, and the exact `p`-adic valuations `v_p(g_n)`:
 
-1. **Power-saving average prime-factor and squareful-support bounds (Theorems 1, 4–6):**
+1. **Power-saving average prime-factor and squareful-support bounds (Theorems 1.3(a), 1.4(a)–(c)):**
    - `dyadic_sum_omega_gcd_two_fifths_le`: For all `j ≥ 30`, `∑_{n ∈ [2^j, 2^{j+1})} ω(g_n) ≤ 800 · 2^{j + 2⌊j/5⌋}`.
-   - `prime_sq_dvd_harmA_iff_two_digits`: For every odd prime `p ≥ 3` and `n ≥ p^2`, exact two-digit base-`p` characterization of `p^2 ∣ a_n`.
+   - `prime_sq_dvd_harmA_iff_two_digits`: For every odd prime `p ≥ 3` and `n ≥ p^2`, exact integral two-digit base-`p` characterization of `p^2 ∣ a_n` (with `a_0 = 0, L_0 = 1`; integral form of Eswarathasan–Levine 1991 / Boyd 1994).
    - `dyadic_sum_omega_sq_gcd_two_ninths_le`: For all `j ≥ 36`, `∑_{n ∈ [2^j, 2^{j+1})} ω_2(g_n) ≤ 8192 · 2^{j + 2⌊j/9⌋}`.
-   - `infinitely_many_sq_primes_ge_five_dvd_gcd`: For every finite set `F` of primes `p ≥ 5` and `N : ℕ`, there exists `n ≥ N` (`1 ≤ n`) with `p^2 ∣ g_n` for all `p ∈ F` (unbounded `ω_2(g_n)` via Wolstenholme).
-2. **Quantitative support total variation and polynomial-length frozen plateaus (Theorems 2–3, 7–8):**
+   - `infinitely_many_sq_primes_ge_five_dvd_gcd`: For every finite set `F` of primes `p ≥ 5` and `N : ℕ`, there exists `n ≥ N` (`1 ≤ n`) with `p^2 ∣ g_n` for all `p ∈ F` (`|F| = 1` classical via Wolstenholme 1862 / Eswarathasan–Levine 1991 / Boyd 1994; simultaneous `|F| ≥ 2` without log-independence).
+2. **Quantitative support total variation and polynomial-length frozen plateaus (Theorems 1.3(b)–(c), 1.4(d)–(e)):**
    - `support_total_variation_five_sixths`: For all `X : ℕ`, `(∑_{1 ≤ n < X} #(S(n) ∆ S(n+1)))^6 ≤ 906^6 · 1024 · X^5`.
    - `infinitely_many_rigid_low_omega_plateaus`: For all `N : ℕ`, infinitely many frozen-support plateaus `[n, n+H]` (`n ≥ N`, `1 ≤ n`, `H ≥ 1`, `64 · 32000^6 · H^6 ≥ n`) with `S(n+k) = S(n)` and `ω(g_{n+k})^5 ≤ 3200^5 (n+k)^2` for all `k ≤ H`.
    - `sq_support_total_variation_le`: For all `X : ℕ`, `(∑_{1 ≤ n < X} #(S_2(n) ∆ S_2(n+1)))^33 ≤ (2^82)^33 · X^26`.
    - `infinitely_many_frozen_sq_support_plateaus`: For all `N : ℕ`, infinitely many frozen-`S_2` plateaus `[n, n+H]` (`n ≥ N`, `1 ≤ n`, `H ≥ 1`, `n^7 ≤ (2^19 · H)^33`) with `S_2(n+k) = S_2(n)` and `ω_2(g_{n+k})^9 ≤ 32768^9 (n+k)^2` for all `k ≤ H`.
-3. **Simultaneous finite-prime and all-exponent crown-avoidance plateaus (Theorem 9):**
-   - `simultaneous_finite_and_crown_avoidance_plateaus`: For every finite prime set `F` and `N : ℕ`, infinitely many `n^{1/6}`-long frozen-support plateaus (`n ≥ N`, `1 ≤ n`, `64 · 64000^6 · H^6 ≥ n`) avoiding every `p ∈ F`, avoiding every all-exponent crown prime (`n / p^{log_p n} ≤ (log_2 n)^2 / (40000 K R (log_p n)^3)`), and satisfying `ω(g_{n+k})^5 ≤ 25600^5 (n+k)^2` across the entire plateau.
-4. **Exact universal `r`-Lipschitz, `p`-adic valuation-jump, multiplicative interval, and prime-power stripping laws (Theorems 10–14):**
+3. **Simultaneous finite-prime and all-exponent crown-avoidance plateaus (Theorem 1.5):**
+   - `simultaneous_finite_and_crown_avoidance_plateaus`: For every finite prime set `F` and `N : ℕ` (with `K = ∏_{p ∈ F} 9p`, `R = Nat.log 2 (4K) + 1`, `C_F = 40000 K R`), there exist `n ≥ N` (`1 ≤ n`) and `H ≥ 1` with `64 · 64000^6 · H^6 ≥ n` such that for all `k ≤ H`, `S(n+k) = S(n)`, `F ∩ S(n+k) = ∅`, `ω(g_{n+k})^5 ≤ 25600^5 (n+k)^2`, and every `p ∈ S(n+k)` satisfies `⌊(Nat.log 2 n)^2 / (C_F · (Nat.log p n)^3)⌋ < ⌊n / p^{Nat.log p n}⌋`. (Finite-prime avoidance alone follows from Sanna 2016 / Wu–Chen 2017–2018; novelty is simultaneous crown avoidance and `n^{1/6}`-long frozen plateaus.)
+4. **Exact universal `r`-Lipschitz, `p`-adic valuation-jump, multiplicative interval, and prime-power stripping laws (Theorem 1.2(a)–(e)):**
    - `card_symmDiff_rpow_support_le`: For all `n ≥ 1` and `r ≥ 1`, `#(S_r(n) ∆ S_r(n+1)) ≤ r`.
    - `padicValNat_gcd_jump_rigidity`: For all `n ≥ 1` and prime `p`, `v_p(g_n) ≠ v_p(g_{n+1})` forces `p ∣ n + 1` and `Nat.log p (n + 1) ≤ min(v_p(g_n), v_p(g_{n+1})) + v_p(n + 1)`.
    - `lcm_div_gcd_Ioc_dvd`: For all `1 ≤ a ≤ b`, `lcm(g_a, g_b) / gcd(g_a, g_b) ∣ ∏_{m ∈ (a, b]} m`.
    - `gcd_prime_pow_eq_div`: For every prime `p` and `e ≥ 1`, `g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}`.
-   - `coprime_boundary_dominant_prime_pow`: For all `n ≥ 1`, any step changing `Nat.Coprime a_n L_n` forces an odd prime `p ≥ 3` with `p^{Nat.log p (n + 1)} ∣ n + 1`.
+   - `coprime_boundary_dominant_prime_pow`: For all `n ≥ 1`, any step changing `Nat.Coprime a_n L_n` forces an odd prime `p ≥ 3` with `p ∣ n + 1` and `p^{Nat.log p (n + 1)} ∣ n + 1`.
 
 All fourteen theorems are stated directly in Mathlib primitives (`Finset.Icc`, `Finset.lcm`,
 `Nat.gcd`, `Nat.primeFactors`, `symmDiff`, `padicValNat`, `Nat.log`, `Nat.Coprime`) with zero
@@ -256,10 +256,10 @@ theorem gcd_prime_pow_eq_div {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
         ((Finset.Icc 1 (p ^ e - 1)).lcm fun x => x))) := by
   sorry
 
-/-- **Theorem 14 (Coprime-boundary dominant prime-power pinning):**
+/-- **Theorem 1.2(e) (Coprime-boundary dominant prime-power pinning):**
 For every `n ≥ 1`, if the coprimality status `Nat.Coprime a_n L_n` changes between `n` and
-`n + 1` (in either direction), then there exists an odd prime `p ≥ 3` such that
-`p^{Nat.log p (n + 1)} ∣ n + 1`. -/
+`n + 1` (in either direction), then there exists an odd prime `p ≥ 3` such that `p ∣ n + 1`
+and `p^{Nat.log p (n + 1)} ∣ n + 1`. -/
 theorem coprime_boundary_dominant_prime_pow {n : ℕ} (hn : 1 ≤ n)
     (hcross : ¬ (Nat.Coprime
         (∑ i ∈ Finset.Icc 1 n, ((Finset.Icc 1 n).lcm fun x => x) / i)
@@ -267,7 +267,7 @@ theorem coprime_boundary_dominant_prime_pow {n : ℕ} (hn : 1 ≤ n)
       Nat.Coprime
         (∑ i ∈ Finset.Icc 1 (n + 1), ((Finset.Icc 1 (n + 1)).lcm fun x => x) / i)
         ((Finset.Icc 1 (n + 1)).lcm fun x => x))) :
-    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 := by
+    ∃ p : ℕ, p.Prime ∧ 3 ≤ p ∧ p ∣ n + 1 ∧ p ^ (Nat.log p (n + 1)) ∣ n + 1 := by
   sorry
 
 end Erdos291

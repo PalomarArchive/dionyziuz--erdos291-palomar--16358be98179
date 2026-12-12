@@ -21,11 +21,11 @@ project:
     simultaneously avoiding every p in F, avoiding all-exponent crown primes, and keeping
     omega(g_{n+k})^5 <= 25600^5 (n+k)^2; and
     (4) exact universal p-adic carry rigidity: the r-Lipschitz law #(S_r(n) symmDiff S_r(n+1))
-    <= r (n >= 1, r >= 1; sharp at r = 1), exact p-adic valuation jump rigidity v_p(g_n) != v_p(g_{n+1}) => p | n+1
-    and log_p(n+1) <= min(v_p(g_n), v_p(g_{n+1})) + v_p(n+1), the global multiplicative interval
+    <= r (n >= 1, r >= 1), exact p-adic valuation jump rigidity v_p(g_n) != v_p(g_{n+1}) => p | n+1
+    and floor(log_p(n+1)) <= min(v_p(g_n), v_p(g_{n+1})) + v_p(n+1), the global multiplicative interval
     Lipschitz law lcm(g_a, g_b) / gcd(g_a, g_b) | prod_{m in (a, b]} m (1 <= a <= b), exact
     prime-power gcd stripping g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}, and coprime-boundary
-    odd prime-power pinning p^{log_p(n+1)} | n+1.
+    odd prime-power pinning p | n+1 and p^{floor(log_p(n+1))} | n+1.
     This formalization does not resolve Erdős Problem #291 Part (i).
   authors:
     - "Edwin Jongsma"
@@ -42,22 +42,23 @@ sources:
     authors:
       - "Edwin Jongsma"
     id: "https://github.com/dionyziuz/erdos291-palomar"
-    type: "original-proof"
-    relationship: "other"
+    type: "paper"
+    relationship: "formalizes"
     note: >-
-      First-presented Lean 4 formalization and accompanying manuscript (paper/main.tex,
-      paper/main.pdf) by Edwin Jongsma establishing fourteen quantitative partial results toward
-      Erdős Problem #291 Part (i). To the best of our knowledge relative to the cited literature
-      (Boyd 1994; Shiu 2016; Sanna 2016; Wu–Chen 2017, 2018, 2019; Wu–Yan 2022; Yan–Wu 2023;
-      Carofiglio–Cherubini–Gambini 2026) and the Palomar Registry (Wilms 2026), all fourteen
-      compared theorems in Challenge.lean—covering power-saving simultaneous dyadic averages for
-      omega(g_n) and omega_2(g_n), two-digit p^2 divisibility, quantitative support total
-      variation V(X) << X^{5/6} and V_2(X) << X^{26/33}, polynomial-length frozen and simultaneous
-      finite-prime/crown-avoidance plateaus, and exact universal r-Lipschitz, valuation-jump,
-      multiplicative-interval, and prime-power stripping laws—go beyond single-prime leading-digit
-      criteria and qualitative density-one denominator constancy. Steinerberger's basic
-      single-prime criterion (formalized by A. Wilms in PALOMAR-2026-11-28-000053) is kept private
-      in Solution.lean and excluded from comparator.json.
+      Accompanying manuscript (paper/main.tex, paper/main.pdf) and Lean 4 formalization by Edwin
+      Jongsma establishing fourteen quantitative partial results toward Erdős Problem #291 Part (i).
+      Prior/classical subcases include Theorem 1.4(a) (prime_sq_dvd_harmA_iff_two_digits, the exact
+      integral two-digit form of Eswarathasan–Levine 1991 and Boyd 1994), the |F| = 1 subcase of
+      Theorem 1.4(c) (Wolstenholme 1862 / Eswarathasan–Levine / Boyd), and standalone finite-prime
+      avoidance (Sanna 2016; Wu–Chen 2017, 2018). To our knowledge, relative to the cited literature
+      and the Palomar Registry (Wilms 2026), the remaining results—power-saving simultaneous dyadic
+      averages for omega(g_n) and omega_2(g_n), quantitative total variation V(X) << X^{5/6} and
+      V_2(X) << X^{26/33}, polynomial-length frozen and simultaneous finite-prime/crown-avoidance
+      plateaus, simultaneous |F| >= 2 squareful divisibility, and exact universal r-Lipschitz,
+      valuation-jump, multiplicative-interval, prime-power stripping, and coprime-boundary pinning
+      laws—are new formalized extensions. Steinerberger's basic single-prime criterion (formalized
+      by A. Wilms in PALOMAR-2026-11-28-000053) is kept private in Solution.lean and excluded from
+      comparator.json.
   - title: "Old and New Problems and Results in Combinatorial Number Theory"
     authors:
       - "Paul Erdős"
@@ -67,13 +68,28 @@ sources:
     type: "book"
     relationship: "background"
     note: "Poses the harmonic-number denominator gcd questions cataloged as Erdős Problem #291."
+  - title: "On certain properties of prime numbers"
+    authors:
+      - "Joseph Wolstenholme"
+    id: "Quarterly Journal of Pure and Applied Mathematics 5 (1862), 35–39"
+    type: "paper"
+    relationship: "background"
+    note: "Classical congruence p^2 | num(H_{p-1}) for primes p >= 5, underlying the |F| = 1 subcase of Theorem 1.4(c)."
+  - title: "p-integral harmonic sums"
+    authors:
+      - "Arulappah Eswarathasan"
+      - "Eugene Levine"
+    id: "Discrete Mathematics 91 (1991), no. 3, 249–257"
+    type: "paper"
+    relationship: "independently-proves"
+    note: "Classical p-adic reduction H_{pm+r} = p^{-1} H_m + H_r (mod p) of which Theorem 1.4(a) (prime_sq_dvd_harmA_iff_two_digits) is the exact integral two-digit form for a_n."
   - title: "A p-adic study of the partial sums of the harmonic series"
     authors:
       - "David W. Boyd"
     id: "Experiment. Math. 3 (1994), no. 4, 287–302"
     type: "paper"
-    relationship: "background"
-    note: "Classical p-adic tree study of J_p = {n : p | num(H_n)} and heuristics for harmonic denominators."
+    relationship: "independently-proves"
+    note: "Classical p-adic tree study of J_p = {n : p | num(H_n)} and two-digit p-adic reduction of which Theorem 1.4(a) (prime_sq_dvd_harmA_iff_two_digits) is the exact integral form."
   - title: "The denominators of harmonic numbers"
     authors:
       - "Peter Shiu"
@@ -170,10 +186,10 @@ related_formalizations:
   - id: "https://github.com/dionyziuz/proof_harness"
     relationship: "adapts"
     note: >-
-      Author's human-in-the-loop Lean 4 proving-harness repository preserving the full 46-cycle
-      exploratory campaign archive (311 verified declarations); this repository hosts the minimal
-      self-contained transitive closure (139 private helpers + 14 public Challenge/Solution
-      theorems) and accompanying manuscript (paper/).
+      Author's human-in-the-loop Lean 4 proving-harness repository preserving the exploratory
+      development archive; this repository hosts the minimal self-contained transitive closure
+      (139 private helpers + 14 public Challenge/Solution theorems) and accompanying manuscript
+      (paper/).
 
 status:
   scope: >-
@@ -214,7 +230,7 @@ automation:
       models: []
       framework: "n/a"
       tool_setup: >-
-        Human problem selection, lateral-pivot steering, closing Cycle 46 theorem wiring,
+        Human problem selection, lateral-pivot steering, final theorem wiring,
         independent audit of every formal statement and hypothesis against classical mathematics,
         literature comparison, manuscript authoring, and standalone Challenge/Solution packaging.
       cost:
@@ -255,76 +271,76 @@ review:
 alignment:
   namespace: "Erdos291"
   statements:
-    - source: "Theorem 1 — Dyadic 2/5 power-saving average omega(g_n) bound"
+    - source: "Theorem 1.3(a) — Dyadic 2/5 power-saving average omega(g_n) bound"
       lean: "Erdos291.dyadic_sum_omega_gcd_two_fifths_le"
       module: "Challenge"
       status: "proved"
       note: "For every j >= 30, sum_{n in [2^j, 2^{j+1})} omega(g_n) <= 800 * 2^{j + 2 floor(j/5)}."
-    - source: "Theorem 2 — Support total variation V(X) << X^{5/6}"
+    - source: "Theorem 1.3(b) — Support total variation V(X) << X^{5/6}"
       lean: "Erdos291.support_total_variation_five_sixths"
       module: "Challenge"
       status: "proved"
       note: "For every X : N, (sum_{1 <= n < X} #(S(n) symmDiff S(n+1)))^6 <= 906^6 * 1024 * X^5."
-    - source: "Theorem 3 — Infinitely many n^{1/6}-long frozen low-omega plateaus"
+    - source: "Theorem 1.3(c) — Infinitely many n^{1/6}-long frozen low-omega plateaus"
       lean: "Erdos291.infinitely_many_rigid_low_omega_plateaus"
       module: "Challenge"
       status: "proved"
-      note: "For every N : N, there exist n >= N and H >= 1 with 64 * 32000^6 * H^6 >= n such that S(n+k) = S(n) and omega(g_{n+k})^5 <= 3200^5 * (n+k)^2 for all k <= H."
-    - source: "Theorem 4 — Exact two-digit base-p criterion for p^2 | a_n"
+      note: "For every N : N, there exist n >= N (1 <= n) and H >= 1 with 64 * 32000^6 * H^6 >= n such that S(n+k) = S(n) and omega(g_{n+k})^5 <= 3200^5 * (n+k)^2 for all k <= H."
+    - source: "Theorem 1.4(a) — Exact two-digit base-p criterion for p^2 | a_n"
       lean: "Erdos291.prime_sq_dvd_harmA_iff_two_digits"
       module: "Challenge"
       status: "proved"
-      note: "For every odd prime p >= 3 and n >= p^2 with top two base-p digits d_e, d_1, p^2 | a_n iff p^2 | a_{d_e} * L_{d_1} + p * L_{d_e} * a_{d_1}."
-    - source: "Theorem 5 — Dyadic 2/9 power-saving average squareful-support bound omega_2(g_n)"
+      note: "For every odd prime p >= 3 and n >= p^2 with top two base-p digits d_e, d_1 (with a_0 = 0, L_0 = 1), p^2 | a_n iff p^2 | a_{d_e} * L_{d_1} + p * L_{d_e} * a_{d_1}. Exact integral form of the classical p-adic reduction of Eswarathasan–Levine (1991) and Boyd (1994)."
+    - source: "Theorem 1.4(b) — Dyadic 2/9 power-saving average squareful-support bound omega_2(g_n)"
       lean: "Erdos291.dyadic_sum_omega_sq_gcd_two_ninths_le"
       module: "Challenge"
       status: "proved"
       note: "For every j >= 36, sum_{n in [2^j, 2^{j+1})} omega_2(g_n) <= 8192 * 2^{j + 2 floor(j/9)}."
-    - source: "Theorem 6 — Unbounded squareful support omega_2(g_n) via Wolstenholme"
+    - source: "Theorem 1.4(c) — Unbounded squareful support omega_2(g_n) via Wolstenholme"
       lean: "Erdos291.infinitely_many_sq_primes_ge_five_dvd_gcd"
       module: "Challenge"
       status: "proved"
-      note: "For every finite set F of primes p >= 5 and N : N, there exists n >= N with p^2 | g_n for all p in F."
-    - source: "Theorem 7 — Squareful-support total variation V_2(X) << X^{26/33}"
+      note: "For every finite set F of primes p >= 5 and N : N, there exists n >= N (1 <= n) with p^2 | g_n for all p in F (|F| = 1 classical via Wolstenholme 1862 / Eswarathasan–Levine / Boyd; simultaneous |F| >= 2 new to our knowledge without log-independence)."
+    - source: "Theorem 1.4(d) — Squareful-support total variation V_2(X) << X^{26/33}"
       lean: "Erdos291.sq_support_total_variation_le"
       module: "Challenge"
       status: "proved"
       note: "For every X : N, (sum_{1 <= n < X} #(S_2(n) symmDiff S_2(n+1)))^33 <= (2^82)^33 * X^26."
-    - source: "Theorem 8 — Infinitely many n^{7/33}-long frozen squareful-support plateaus"
+    - source: "Theorem 1.4(e) — Infinitely many n^{7/33}-long frozen squareful-support plateaus"
       lean: "Erdos291.infinitely_many_frozen_sq_support_plateaus"
       module: "Challenge"
       status: "proved"
-      note: "For every N : N, there exist n >= N and H >= 1 with n^7 <= (2^19 * H)^33 such that S_2(n+k) = S_2(n) and omega_2(g_{n+k})^9 <= 32768^9 * (n+k)^2 for all k <= H."
-    - source: "Theorem 9 — Simultaneous finite-prime and all-exponent crown-avoidance plateaus"
+      note: "For every N : N, there exist n >= N (1 <= n) and H >= 1 with n^7 <= (2^19 * H)^33 such that S_2(n+k) = S_2(n) and omega_2(g_{n+k})^9 <= 32768^9 * (n+k)^2 for all k <= H."
+    - source: "Theorem 1.5 — Simultaneous finite-prime and all-exponent crown-avoidance plateaus"
       lean: "Erdos291.simultaneous_finite_and_crown_avoidance_plateaus"
       module: "Challenge"
       status: "proved"
-      note: "For every finite set F of primes and N : N, with K = prod_{p in F} 9p, R = log_2(4K) + 1, C_F = 40000 K R, there exist n >= N and H >= 1 with 64 * 64000^6 * H^6 >= n such that across all k <= H, S(n+k) = S(n), F cap S(n+k) = empty, omega(g_{n+k})^5 <= 25600^5 * (n+k)^2, and every p in S(n+k) avoids the all-exponent crown."
-    - source: "Theorem 10 — Universal r-Lipschitz law for S_r(n)"
+      note: "For every finite set F of primes and N : N, with K = prod_{p in F} 9p, R = floor(log_2(4K)) + 1, C_F = 40000 K R, there exist n >= N (1 <= n) and H >= 1 with 64 * 64000^6 * H^6 >= n such that for all k <= H, S(n+k) = S(n), F cap S(n+k) = empty, omega(g_{n+k})^5 <= 25600^5 * (n+k)^2, and every p in S(n+k) satisfies floor((floor(log_2 n))^2 / (C_F * (floor(log_p n))^3)) < floor(n / p^{floor(log_p n)}). Standalone finite-prime avoidance follows from Sanna (2016) / Wu–Chen (2017–2018); novelty is simultaneous crown avoidance and n^{1/6}-long frozen plateaus."
+    - source: "Theorem 1.2(a) — Universal r-Lipschitz law for S_r(n)"
       lean: "Erdos291.card_symmDiff_rpow_support_le"
       module: "Challenge"
       status: "proved"
       note: "For every n >= 1 and r >= 1, #(S_r(n) symmDiff S_r(n+1)) <= r."
-    - source: "Theorem 11 — Exact p-adic valuation jump rigidity"
+    - source: "Theorem 1.2(b) — Exact p-adic valuation jump rigidity"
       lean: "Erdos291.padicValNat_gcd_jump_rigidity"
       module: "Challenge"
       status: "proved"
       note: "For every n >= 1 and prime p, v_p(g_n) != v_p(g_{n+1}) implies p | n+1 and floor(log_p(n+1)) <= min(v_p(g_n), v_p(g_{n+1})) + v_p(n+1)."
-    - source: "Theorem 12 — Global multiplicative interval Lipschitz law"
+    - source: "Theorem 1.2(c) — Global multiplicative interval Lipschitz law"
       lean: "Erdos291.lcm_div_gcd_Ioc_dvd"
       module: "Challenge"
       status: "proved"
       note: "For every 1 <= a <= b, lcm(g_a, g_b) / gcd(g_a, g_b) divides prod_{m in (a, b]} m."
-    - source: "Theorem 13 — Exact prime-power gcd stripping"
+    - source: "Theorem 1.2(d) — Exact prime-power gcd stripping"
       lean: "Erdos291.gcd_prime_pow_eq_div"
       module: "Challenge"
       status: "proved"
       note: "For every prime p and e >= 1, g_{p^e} = g_{p^e - 1} / p^{v_p(g_{p^e - 1})}."
-    - source: "Theorem 14 — Coprime-boundary dominant prime-power pinning"
+    - source: "Theorem 1.2(e) — Coprime-boundary dominant prime-power pinning"
       lean: "Erdos291.coprime_boundary_dominant_prime_pow"
       module: "Challenge"
       status: "proved"
-      note: "For every n >= 1, any step changing Nat.Coprime a_n L_n forces an odd prime p >= 3 with p^{floor(log_p(n+1))} | n+1."
+      note: "For every n >= 1, any step changing Nat.Coprime a_n L_n forces an odd prime p >= 3 with p | n+1 and p^{floor(log_p(n+1))} | n+1."
 
 acknowledgements: >-
   Built with Lean 4 (v4.35.0-rc2) and Mathlib. Author contact: Edwin Jongsma
