@@ -9,10 +9,12 @@ project:
     whether writing the n-th harmonic number H_n = sum_{k=1}^n 1/k as a_n / L_n with
     L_n = lcm(1, ..., n) yields g_n = gcd(a_n, L_n) = 1 for infinitely many n. Using only
     standard Mathlib primitives (zero custom definitions in Challenge.lean), this project proves:
-    (1) power-saving dyadic averages for the prime-factor support omega(g_n) <= 800 * 2^{2 floor(j/5)}
-    (j >= 30) and squareful support omega_2(g_n) <= 8192 * 2^{2 floor(j/9)} (j >= 36), together
-    with an exact two-digit base-p characterization of p^2 | a_n (p >= 3 prime, n >= p^2) and
-    unbounded omega_2(g_n) for arbitrary finite sets of primes p >= 5 via Wolstenholme's theorem;
+    (1) power-saving dyadic mean bounds showing that, over the dyadic block 2^j <= n < 2^{j+1},
+    the mean of the prime-factor support omega(g_n) is at most 800 * 2^{2 floor(j/5)} for all
+    j >= 30 and the mean of the squareful support omega_2(g_n) is at most 8192 * 2^{2 floor(j/9)}
+    for all j >= 36, together with an exact two-digit base-p characterization of p^2 | a_n
+    (p >= 3 prime, n >= p^2) and unbounded omega_2(g_n) for arbitrary finite sets of primes
+    p >= 5 via Wolstenholme's theorem;
     (2) quantitative support total variation V(X)^6 <= 906^6 * 1024 * X^5 and squareful-support
     total variation V_2(X)^33 <= (2^82)^33 * X^26, yielding infinitely many frozen-support plateaus
     of length H >> n^{1/6} (with omega(g_{n+k})^5 <= 3200^5 (n+k)^2) and frozen-S_2 plateaus of
